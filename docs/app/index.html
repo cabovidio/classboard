@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClassBoard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="stage"></div>
+
+  <div id="toolbar">
+    <div class="tb-group">
+      <button id="classBtn" title="Choose class (C)"><span class="ic">🗂️</span><span id="className">My class</span><span class="caret">▴</span></button>
+      <button id="manageBtn" class="tb-btn" title="Manage classes">⋯</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group" id="widgetButtons"></div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <button id="moreBtn" class="tb-btn" title="More tools, background and settings"><span class="ic">➕</span><span>More</span></button>
+      <button id="hideBtn" class="tb-btn" title="Hide toolbar (H)">▾</button>
+    </div>
+  </div>
+  <button id="showBtn" title="Show toolbar (H)">▴</button>
+
+  <div id="manageMenu" class="popover" hidden>
+    <button data-act="new">➕ New class</button>
+    <button data-act="rename">✏️ Rename class</button>
+    <button data-act="duplicate">📄 Duplicate class</button>
+    <button data-act="timetable">🗓️ Timetable…</button>
+    <button data-act="clear">🧹 Remove all widgets</button>
+    <button data-act="delete" class="danger">🗑️ Delete class</button>
+    <hr>
+    <button data-act="export">⬇️ Export backup</button>
+    <button data-act="import">⬆️ Import backup</button>
+    <hr>
+    <button data-help="basics">❓ Help and shortcuts</button>
+    <div class="pop-hint cb-version" id="cbVersion"></div>
+  </div>
+
+  <div id="moreMenu" class="popover" hidden>
+    <div class="pop-title">Add to the screen <button class="help-q" data-help="more" title="Help">?</button></div>
+    <div class="more-grid" id="moreGrid"></div>
+    <hr>
+    <button id="bgBtn">🎨 Background &amp; themes…</button>
+ <button id="autoFullBtn" title="Cover the whole monitor (no tabs or address bar) on your first click after opening ClassBoard. F switches full screen off and on."><span class="ic">⛶</span> <span>Full screen on first click: on</span></button>
+    <button id="awakeBtn" title="Stop the screen dimming or locking while ClassBoard is open"><span class="ic">☀️</span> <span>Stay awake: off</span></button>
+  </div>
+
+  <div id="bgPanel" class="popover" hidden>
+    <div class="pop-title">Background <button class="help-q" data-help="background" title="Help">?</button></div>
+    <div class="bg-swatches" id="bgSwatches"></div>
+    <div class="pop-row pop-hint">Pictures</div>
+    <div class="bg-swatches bg-pics" id="bgPics"></div>
+    <label class="pop-row">Custom colour <input type="color" id="bgColor" value="#2a5298"></label>
+    <label class="pop-row file-btn">🖼️ Upload image…<input type="file" id="bgImage" accept="image/*" hidden></label>
+    <div class="pop-row pop-hint">📋 Or copy a picture and press <b>Ctrl+V</b> here</div>
+    <hr>
+    <div class="pop-title">Themes <span class="pop-sub">all classes</span></div>
+    <div class="pop-row pop-hint">🎄 Christmas</div>
+    <label class="pop-row pop-check"><input type="checkbox" id="seSnow"> ❄️ Gentle snow</label>
+    <label class="pop-row pop-check"><input type="checkbox" id="seLights"> 💡 Fairy lights along the top</label>
+    <label class="pop-row pop-check"><input type="checkbox" id="seOnlyPack" checked> 🎒 Only at pack-up time</label>
+    <button class="pop-row" id="addSticker">⭐ Add a sticker…</button>
+    <div class="pop-row pop-hint">With "Only at pack-up time", they appear when the 🌡️ Lesson bar turns red.<br>Snow and lights switch themselves off after 6 January.<br>Double-click a sticker to change it; ✕ removes it.</div>
+  </div>
+
+  <div id="classPicker" hidden>
+    <div class="cp-head">
+      <h2>Your classes <button class="help-q" data-help="classes" title="Help with classes">?</button></h2>
+      <span class="cp-head-actions">
+        <button id="cpArchiveAll" class="cp-pill" title="Hide all these classes but keep them (e.g. when moving school)">📦 Archive all</button>
+        <button id="cpTimetable" class="cp-pill">🗓️ Timetable</button>
+        <button id="cpClose" title="Close (Esc)">✕</button>
+      </span>
+    </div>
+    <div class="cp-grid" id="cpGrid"></div>
+    <div id="cpArchived" class="cp-archived" hidden>
+      <div class="cp-arch-head">
+        <button id="cpArchivedToggle" class="cp-arch-toggle"></button>
+        <button id="cpRestoreAll" class="cp-pill" hidden>↩️ Restore all</button>
+      </div>
+      <div class="cp-grid" id="cpArchivedGrid" hidden></div>
+    </div>
+  </div>
+
+  <div id="helpPanel" hidden>
+    <div class="help-box">
+      <div class="cp-head">
+        <h2 id="helpTitle">Help</h2>
+        <button id="helpClose" title="Close (Esc)">✕</button>
+      </div>
+      <div id="helpBody"></div>
+    </div>
+  </div>
+  <div id="ttPanel" hidden>
+    <div class="tt-box">
+      <div class="cp-head">
+        <h2>🗓️ Timetable <button class="help-q" data-help="timetable" title="Help with the timetable">?</button></h2>
+        <button id="ttClose" title="Close (Esc)">✕</button>
+      </div>
+      <div class="tt-actions">
+        <a class="cp-pill" href="templates/ClassBoard-timetable-template.xlsx" download>⬇️ Download template</a>
+        <button id="ttImportBtn" class="cp-pill primary">⬆️ Import Excel file</button>
+        <button id="ttAuto" class="cp-pill"></button>
+        <span id="ttWeek" class="tt-week"></span>
+        <button id="ttClear" class="cp-pill danger">Remove timetable</button>
+      </div>
+      <div id="ttStatus" class="tt-status"></div>
+      <div id="ttBody"></div>
+    </div>
+    <input type="file" id="ttFile" accept=".xlsx,.csv" hidden>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div id="toast" hidden></div>
+
+  <!-- Core -->
+  <script src="js/core.js"></script>
+  <script src="js/xlsx-reader.js"></script>
+  <script src="js/qrcode.js"></script>
+  <!-- Widgets: add a new file here to add a new tool -->
+  <script src="js/widgets/timer.js"></script>
+  <script src="js/widgets/stopwatch.js"></script>
+  <script src="js/lesson.js"></script>
+  <script src="js/widgets/clock.js"></script>
+  <script src="js/widgets/lessonbar.js"></script>
+  <script src="js/widgets/note.js"></script>
+  <script src="js/widgets/visualiser.js"></script>
+  <script src="js/widgets/screen.js"></script>
+  <script src="js/widgets/slides.js"></script>
+  <script src="js/widgets/main.js"></script>
+  <script src="js/widgets/music.js"></script>
+  <script src="js/widgets/noise.js"></script>
+  <script src="js/widgets/traffic.js"></script>
+  <script src="js/widgets/qr.js"></script>
+  <script src="js/widgets/scoreboard.js"></script>
+  <script src="js/widgets/spinner.js"></script>
+  <script src="js/help.js"></script>
+  <script src="js/bingo-packs.js"></script>
+  <script src="js/widgets/bingo.js"></script>
+  <script src="js/widgets/sticker.js"></script>
+  <!-- App (must be last) -->
+  <script src="js/app.js"></script>
+  <script src="js/timetable.js"></script>
+  <script src="js/season.js"></script>
+</body>
+</html>
