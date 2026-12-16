@@ -2,7 +2,7 @@
    Everything lives on the global `CB` object so it works when opened
    straight from a file (no server or build step needed). */
 window.CB = window.CB || {};
-CB.VERSION = '1.0.0';   // bumped with every release (see CHANGELOG.md)
+CB.VERSION = '1.0.1';   // bumped with every release (see CHANGELOG.md)
 
 (function () {
   const KEY = 'classboard:v1';

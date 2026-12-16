@@ -1,5 +1,8 @@
 # What's new in ClassBoard
 
+## 1.0.1 (16 December 2026)
+- ClassBoard has its own icon in the browser tab and bookmarks.
+
 ## 1.0.0 (16 December 2026)
 First public version.
 - Classes, each with its own board: background, widgets, notes and slides. Class tiles in lesson order with a timetable.
