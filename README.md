@@ -8,7 +8,7 @@ It runs offline from a folder on your laptop. No account, no installer.
 
 ## Download
 
-**[⬇️ ClassBoard.zip (latest version)](https://github.com/cabovidio/classboard/releases/latest/download/ClassBoard.zip)**
+**[⬇️ ClassBoard.zip (latest version)](https://cabovidio.github.io/classboard/ClassBoard.zip)**
 
 1. Unzip it and put the `classboard` folder somewhere handy.
 2. Open `index.html` in Chrome or Edge (Firefox works too, except Google Slides sign-in).
@@ -23,9 +23,9 @@ Use ⋯ → Export backup to move everything to another computer.
 
 ## What's new
 
-See [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/cabovidio/classboard/releases).
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## This repository
 
 - `docs/` the website (GitHub Pages), with `docs/app/` the live copy of ClassBoard
-- The download is attached to each [release](https://github.com/cabovidio/classboard/releases)
+- `docs/ClassBoard.zip` the download, always the newest version
