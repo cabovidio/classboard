@@ -10,7 +10,16 @@
 
   const tt = () => S.data.timetable || null;
   const settings = () => (S.data.settings = S.data.settings || {});
-  const autoOn = () => settings().autoSwitch !== false;
+  /* Timetable on / off: 'on' | 'today' (off until midnight, e.g. an off-timetable day) | 'off'.
+     When it isn't on, ClassBoard doesn't switch class and the Lesson bar doesn't take lesson
+     times from it (it uses times typed into its own settings, if any). */
+  const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function mode() {
+    if (settings().autoSwitch === false) return 'off';
+    if (settings().ttOffDate === dayKey()) return 'today';
+    return 'on';
+  }
+  const autoOn = () => mode() === 'on';
 
   /* ---------- Time helpers ---------- */
   const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -205,10 +214,11 @@
 
   CB.timetable = {
     // Lesson end time for a class, if it is being taught right now
-    endFor(classId) { const c = now().current; return c && c.id === classId ? hhmm(c.e) : null; },
+    endFor(classId) { if (!autoOn()) return null; const c = now().current; return c && c.id === classId ? hhmm(c.e) : null; },
     // Start and end ("HH:MM") of the lesson this class is in right now, if any
     // straightOn: true if pupils go straight into another lesson when this one ends (no break or lunch)
     lessonFor(classId) {
+      if (!autoOn()) return null;
       const c = now().current;
       return c && c.id === classId ? { start: hhmm(c.s), end: hhmm(c.e), straightOn: straightOn(c.e) } : null;
     },
@@ -232,6 +242,13 @@
       return null;
     },
     holidayOn,
+    lessonsOn,
+    // a weekday that isn't a holiday, INSET or other day off
+    schoolDay(date) { const d = date.getDay(); return d !== 0 && d !== 6 && !holidayOn(date); },
+    mode,
+    setMode,
+    // is this class in the timetable at all?
+    has(classId) { const t = tt(); return !!(t && t.entries.some(x => x.id === classId)); },
     weekOf: weekLabel,
     upcomingHolidays() { const k = ymd(new Date()); return ((tt() || {}).holidays || []).filter(h => h.to >= k); },
     next() {
@@ -256,13 +273,27 @@
   }
   setInterval(tick, 15000);
 
+  function setMode(m) {
+    const st = settings();
+    st.autoSwitch = m !== 'off';
+    if (m === 'today') st.ttOffDate = dayKey(); else delete st.ttOffDate;
+    S.saveNow();
+    render();
+    CB.toast(m === 'on' ? '🗓️ Timetable on: ClassBoard follows your lessons again.'
+      : m === 'today' ? '🗓️ Timetable off for today. It comes back on by itself tomorrow.'
+      : '🗓️ Timetable off: no class switching or lesson times until you switch it back on.');
+    if (m === 'on') { lastKey = null; tick(); }
+    document.dispatchEvent(new CustomEvent('cb-timetable-mode'));
+  }
+
   /* ---------- Timetable panel ---------- */
   function render() {
     const t = tt();
     const body = $('#ttBody');
     const status = $('#ttStatus');
     $('#ttAuto').classList.toggle('on', autoOn());
-    $('#ttAuto').textContent = autoOn() ? '🔄 Auto-switch: on' : '⏸ Auto-switch: off';
+    $('#ttAuto').textContent = { on: '🗓️ Timetable: on', today: '⏸ Timetable: off for today', off: '⏸ Timetable: off' }[mode()];
+    $('#ttAuto').title = 'Click to change: on → off for today → off';
     $('#ttAuto').hidden = $('#ttClear').hidden = !t;
     $('#ttWeek').hidden = !(t && t.twoWeek);
 
@@ -338,10 +369,7 @@
     const f = e.target.files[0]; e.target.value = '';
     if (f) importFile(f);
   });
-  $('#ttAuto').addEventListener('click', () => {
-    settings().autoSwitch = !autoOn(); S.saveNow(); render();
-    if (autoOn()) { lastKey = null; tick(); }
-  });
+  $('#ttAuto').addEventListener('click', () => setMode({ on: 'today', today: 'off', off: 'on' }[mode()]));
   $('#ttClear').addEventListener('click', () => {
     if (!confirm('Remove the timetable? Your classes stay as they are.')) return;
     delete S.data.timetable; S.saveNow(); render();

@@ -38,6 +38,7 @@ CB.registerWidget('note', {
         <button data-a="tbigger" class="note-tsize" title="Bigger title">t+</button>
         <button data-a="list" title="List style"></button>
         <button data-a="center" title="Centre text">≡</button>
+        <button data-a="reveal" title="One line at a time: Page Down or the clicker shows the next line, Page Up hides it again">👁</button>
         <span class="note-colours">
           ${Object.entries(COLOURS).map(([k, v]) => `<button class="dot" data-c="${k}" style="background:${v}" title="${k}"></button>`).join('')}
         </span>
@@ -56,9 +57,15 @@ CB.registerWidget('note', {
         html += `<div class="nv-title" style="font-size:${state.titleScale}em">${esc(lines[0])}</div>`;
         start = 1;
       }
-      let n = 0;
+      let n = 0, k = 0;
+      const total = lines.slice(start).filter(l => l.trim()).length;
+      if (state.reveal) state.shown = Math.max(0, Math.min(total, state.shown || 0));
       const items = lines.slice(start).map(line => {
         if (!line.trim()) return '<div class="nv-gap"></div>';
+        const hide = state.reveal && k++ >= state.shown;
+        return one(line).replace('class="', hide ? 'class="nv-hide ' : 'class="');
+      });
+      function one(line) {
         const t = esc(state.list === 'none' ? line : line.replace(/^\s*([-*•]|\d+[.)])\s+/, ''));   // in list modes, drop bullets/numbers the teacher typed
         if (state.list === 'bullets') return `<div class="nv-li"><span class="nv-mark">•</span><span>${t}</span></div>`;
         if (state.list === 'numbers') return `<div class="nv-li"><span class="nv-mark">${++n}.</span><span>${t}</span></div>`;
@@ -67,8 +74,16 @@ CB.registerWidget('note', {
           return `<div class="nv-li nv-check${done ? ' done' : ''}" data-line="${esc(line.trim())}"><span class="nv-box">${done ? '✓' : ''}</span><span>${t}</span></div>`;
         }
         return `<div class="nv-line">${t}</div>`;
-      });
+      }
       html += items.join('');
+      const rb = body.querySelector('[data-a="reveal"]');
+      rb.classList.toggle('on', !!state.reveal);
+      rb.textContent = state.reveal ? `👁 ${state.shown}/${total}` : '👁';
+      // the clicker / Page Down reveals lines only in one-at-a-time mode (otherwise it's left for the slides)
+      body.cbRemote = state.reveal ? {
+        next: () => { if (state.shown < total) { state.shown++; ctx.save(); render(); } },
+        prev: () => { if (state.shown > 0) { state.shown--; ctx.save(); render(); } }
+      } : null;
       view.innerHTML = html || '<div class="nv-empty">Click to type…</div>';
       view.style.fontSize = state.size + 'px';
       view.style.textAlign = state.center ? 'center' : 'left';
@@ -146,6 +161,7 @@ CB.registerWidget('note', {
       if (a === 'tsmaller') state.titleScale = Math.max(1, +(state.titleScale - 0.15).toFixed(2));
       if (a === 'tbigger') state.titleScale = Math.min(3, +(state.titleScale + 0.15).toFixed(2));
       if (a === 'list') state.list = LIST_NEXT[state.list];
+      if (a === 'reveal') { state.reveal = !state.reveal; state.shown = 0; }
       if (a === 'center') state.center = !state.center;
       ctx.save(); apply();
       if (!ta.hidden) stopEdit();

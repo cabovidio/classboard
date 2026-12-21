@@ -32,6 +32,7 @@
     <button data-act="rename">✏️ Rename class</button>
     <button data-act="duplicate">📄 Duplicate class</button>
     <button data-act="timetable">🗓️ Timetable…</button>
+    <button data-act="ttmode" id="ttModeBtn">🗓️ Timetable: on</button>
     <button data-act="clear">🧹 Remove all widgets</button>
     <button data-act="delete" class="danger">🗑️ Delete class</button>
     <hr>
@@ -48,6 +49,7 @@
     <hr>
     <button id="bgBtn">🎨 Background &amp; themes…</button>
  <button id="autoFullBtn" title="Cover the whole monitor (no tabs or address bar) on your first click after opening ClassBoard. F switches full screen off and on."><span class="ic">⛶</span> <span>Full screen on first click: on</span></button>
+    <button id="eyesBtn" title="Black out the whole board to get attention (B, or the clicker's black-screen button)"><span class="ic">👀</span> <span>Eyes on me (B)</span></button>
     <button id="awakeBtn" title="Stop the screen dimming or locking while ClassBoard is open"><span class="ic">☀️</span> <span>Stay awake: off</span></button>
   </div>
 
@@ -61,12 +63,16 @@
     <div class="pop-row pop-hint">📋 Or copy a picture and press <b>Ctrl+V</b> here</div>
     <hr>
     <div class="pop-title">Themes <span class="pop-sub">all classes</span></div>
-    <div class="pop-row pop-hint">🎄 Christmas</div>
-    <label class="pop-row pop-check"><input type="checkbox" id="seSnow"> ❄️ Gentle snow</label>
-    <label class="pop-row pop-check"><input type="checkbox" id="seLights"> 💡 Fairy lights along the top</label>
-    <label class="pop-row pop-check"><input type="checkbox" id="seOnlyPack" checked> 🎒 Only at pack-up time</label>
-    <button class="pop-row" id="addSticker">⭐ Add a sticker…</button>
-    <div class="pop-row pop-hint">With "Only at pack-up time", they appear when the 🌡️ Lesson bar turns red.<br>Snow and lights switch themselves off after 6 January.<br>Double-click a sticker to change it; ✕ removes it.</div>
+    <div class="theme-row" id="themeRow"></div>
+    <div id="themeOpts" hidden>
+      <label class="pop-row pop-check"><input type="checkbox" id="thEffect"> <span id="thEffectLbl">Effect</span></label>
+      <label class="pop-row pop-check" id="thLightsRow"><input type="checkbox" id="thLights"> 💡 Fairy lights along the top</label>
+      <label class="pop-row pop-check"><input type="checkbox" id="seOnlyPack" checked> 🎒 Only at pack-up time</label>
+      <div class="pop-row pop-hint">Backgrounds for this theme (this class)</div>
+      <div class="bg-swatches bg-pics" id="thPics"></div>
+      <button class="pop-row" id="addSticker">⭐ Add a sticker…</button>
+      <div class="pop-row pop-hint" id="thHint"></div>
+    </div>
   </div>
 
   <div id="classPicker" hidden>
@@ -88,6 +94,7 @@
     </div>
   </div>
 
+  <div id="eyesOn" hidden><div>👀<span>Eyes on me</span></div></div>
   <div id="helpPanel" hidden>
     <div class="help-box">
       <div class="cp-head">
@@ -140,6 +147,7 @@
   <script src="js/widgets/qr.js"></script>
   <script src="js/widgets/scoreboard.js"></script>
   <script src="js/widgets/spinner.js"></script>
+  <script src="js/widgets/dates.js"></script>
   <script src="js/help.js"></script>
   <script src="js/bingo-packs.js"></script>
   <script src="js/widgets/bingo.js"></script>

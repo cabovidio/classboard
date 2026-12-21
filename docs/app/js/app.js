@@ -11,11 +11,11 @@
 
   /* ---------- Toast ---------- */
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, ms) {
     const t = $('#toast');
     t.textContent = msg; t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms || 2800);
   }
   CB.toast = toast;
 
@@ -143,6 +143,14 @@
       const b = document.createElement('div');
       b.className = 'tile-when' + (when.now ? ' now' : '');
       b.textContent = when.label;
+      t.appendChild(b);
+    }
+    // 📅 the next key date for this class (tests, home learning…), if one is coming up soon
+    const kd = !archived && CB.dates && CB.dates.tileBadge(scr);
+    if (kd) {
+      const b = document.createElement('div');
+      b.className = 'tile-date kd-' + kd.level;
+      b.textContent = kd.text;
       t.appendChild(b);
     }
     const foot = document.createElement('div');
@@ -306,6 +314,7 @@
     const el = document.createElement('div');
     el.className = 'widget widget-' + rec.type;
     el.dataset.id = rec.id;
+    el.addEventListener('pointerdown', () => { lastActive = rec.id; }, true);   // the clicker follows the widget you last touched
     el.innerHTML =
       `<div class="widget-head">
          <span class="widget-title">${def.icon} ${esc(def.label)}</span>
@@ -597,6 +606,13 @@
   $('#moreBtn').addEventListener('click', e => openPopover($('#moreMenu'), e.currentTarget));
   $('#bgBtn').addEventListener('click', () => openPopover($('#bgPanel'), $('#moreBtn')));
 
+  // the ⋯ menu's timetable switch shows the current state (only with a timetable imported)
+  function ttModeLabel() {
+    const b = $('#ttModeBtn'); if (!b || !CB.timetable) return;
+    b.hidden = !S.data.timetable;
+    b.textContent = { on: '🗓️ Timetable: on (click: off today)', today: '⏸ Timetable: off today (click: off)', off: '⏸ Timetable: off (click: on)' }[CB.timetable.mode()];
+  }
+  $('#manageBtn').addEventListener('click', ttModeLabel, true);
   $('#manageMenu').addEventListener('click', e => {
     const act = e.target.closest('button') && e.target.closest('button').dataset.act;
     if (!act) return;
@@ -613,6 +629,9 @@
       if (name && name.trim()) { S.duplicate(cur.id, name.trim()); renderScreen(); }
     } else if (act === 'timetable') {
       CB.timetable.open();
+    } else if (act === 'ttmode') {
+      const m = CB.timetable.mode();
+      CB.timetable.setMode({ on: 'today', today: 'off', off: 'on' }[m]);
     } else if (act === 'clear') {
       if (confirm(`Remove all widgets from "${cur.name}"?`)) {
         unmountAll(); cur.widgets = []; S.saveNow(); updateDots(); applySolo();
@@ -705,7 +724,8 @@
     sw.appendChild(b);
   });
   // Built-in pictures (drawn in code, in media/backgrounds). Saved as a path, so they don't fill up storage.
-  const PICTURES = ['Snowy night', 'Winter dawn', 'Fairy lights', 'Pine and snowflakes', 'Calm sea', 'Misty hills', 'Soft clouds'];
+  const PICTURES = ['Calm sea', 'Misty hills', 'Soft clouds', 'Snowy night', 'Winter dawn', 'Fairy lights', 'Pine and snowflakes',
+    'Spring meadow', 'Cherry blossom', 'Summer beach', 'Sunny sky', 'Autumn woods', 'Golden hour'];
   const pics = $('#bgPics');
   PICTURES.forEach(name => {
     const path = `media/backgrounds/${name}.jpg`;
@@ -804,8 +824,7 @@
   document.addEventListener('keydown', e => {
     const t = e.target;
     const typing = t.closest && t.closest('input, textarea, select, [contenteditable="true"]');
-    // Backspace (or Esc, when the browser lets it through) brings back the normal layout after ◉ or ⤢.
-    // In browser full screen the browser keeps Esc for itself, which is why Backspace works too.
+    // Backspace brings back the normal layout after ◉ or ⤢.
     const undoBig = () => {
       const so = S.current().widgets.find(w => w.solo);
       if (so) { toggleSolo(so, false); return true; }
@@ -813,13 +832,64 @@
       if (mx) { toggleMax(mx, false); return true; }
       return false;
     };
-    if (e.key === 'Escape') { closePopovers(); closePicker(); undoBig(); }
+    // Esc no longer undoes ◉/⤢ (Backspace does): presenter remotes send Esc from their "start show" button
+    if (e.key === 'Escape') { closePopovers(); closePicker(); }
     if (e.key === 'Backspace' && !typing && undoBig()) { e.preventDefault(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'h' || e.key === 'H') toggleToolbar();
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     if (e.key === 'c' || e.key === 'C') ($('#classPicker').hidden ? openPicker() : closePicker());
   });
+
+  /* ---------- Presenter remote (clicker) ----------
+     Typical clicker: forward = Page Down, back = Page Up, "black screen" = B (or .),
+     "start show" = Shift+F5 / F5, then Esc on the next press.
+     - Page Down / Page Up go to the widget that is ◉ alone or ⤢ big, otherwise the one you last touched,
+       if it understands them (Bingo, Spinner, Timer, Notes in one-at-a-time mode: body.cbRemote = { next, prev }).
+       Otherwise they're left for the slides (slides.js).
+     - B or . : 👀 Eyes on me, the whole board goes black. Again (or a click) brings it back.
+     - F5 / Shift+F5: full screen on or off (Esc leaves full screen by itself). */
+  let lastActive = null;
+  // clicking into the slides moves the keyboard into their frame: remember that widget too
+  window.addEventListener('blur', () => setTimeout(() => {
+    const f = document.activeElement;
+    if (f && f.tagName === 'IFRAME') { const w = f.closest('.widget'); if (w) lastActive = w.dataset.id; }
+  }, 0));
+  // F5 pressed while the keyboard is inside the slides would reload ClassBoard: ask first in that case
+  window.addEventListener('beforeunload', e => {
+    const f = document.activeElement;
+    if (f && f.tagName === 'IFRAME' && f.closest('.widget-slides, .widget-main')) { e.preventDefault(); e.returnValue = ''; }
+  });
+  function remoteTarget() {
+    const ws = S.current().widgets;
+    const pick = ws.find(w => w.solo) || ws.find(w => w.max) || ws.find(w => w.id === lastActive && !w.hidden);
+    if (!pick) return null;
+    const body = document.querySelector(`.widget[data-id="${pick.id}"] > .widget-body`);
+    return body && body.cbRemote ? body.cbRemote : null;
+  }
+  const eyes = $('#eyesOn');
+  function toggleEyes(on) {
+    on = on == null ? eyes.hidden : on;
+    eyes.hidden = !on;
+    if ($('#eyesBtn')) $('#eyesBtn').classList.toggle('on', on);
+  }
+  CB.toggleEyes = toggleEyes;
+  eyes.addEventListener('click', () => toggleEyes(false));
+  window.addEventListener('keydown', e => {
+    const t = e.target;
+    if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'F5') { e.preventDefault(); e.stopImmediatePropagation(); toggleFullscreen(); return; }
+    if (e.key === 'b' || e.key === 'B' || e.key === '.') { e.preventDefault(); e.stopImmediatePropagation(); toggleEyes(); return; }
+    if (!eyes.hidden) return;   // nothing else happens behind the black screen
+    if (e.key === 'PageDown' || e.key === 'PageUp') {
+      const r = remoteTarget();
+      if (!r) return;           // let the slides have it
+      e.preventDefault(); e.stopImmediatePropagation();
+      (e.key === 'PageDown' ? r.next : r.prev || (() => {}))();
+    }
+  }, true);
+  if ($('#eyesBtn')) $('#eyesBtn').addEventListener('click', () => { closePopovers(); toggleEyes(true); });
 
   /* Stay awake: stops the screen dimming/locking while this page is showing */
   let wakeLock = null;
@@ -852,7 +922,28 @@
 
   window.addEventListener('beforeunload', () => S.saveNow());
 
-  CB.app = { switchTo, renderScreen, renderSelect, setArchived, addWidget, toggleFullscreen };
+  /* The online copy gets its own (green, with a globe) tab icon and title, so it's easy to tell
+     apart from the downloaded copy when both are open */
+  if (/^https?:$/.test(location.protocol)) {
+    document.querySelectorAll('link[rel~="icon"]').forEach(l => l.remove());
+    const ic = document.createElement('link');
+    ic.rel = 'icon'; ic.type = 'image/svg+xml'; ic.href = 'favicon-online.svg';
+    document.head.appendChild(ic);
+    document.title = 'ClassBoard (online)';
+  }
+
+  /* Running from a website (the online "Try it" copy): say once, clearly, where things are kept */
+  if (/^https?:$/.test(location.protocol) && !(S.data.settings && S.data.settings.onlineNoticeSeen)) {
+    const n = document.createElement('div');
+    n.id = 'onlineNote';
+    n.innerHTML = `<span>🌐 <b>You're using ClassBoard online.</b> Everything you do is kept in this browser on this computer only: nothing is sent anywhere, and nobody else can see it.
+      It's lost if you clear your browsing data. For the classroom, <a href="../" target="_blank" rel="noopener">download ClassBoard</a> (⋯ → Export backup moves your classes across).</span>
+      <button>OK</button>`;
+    document.body.appendChild(n);
+    n.querySelector('button').addEventListener('click', () => { S.data.settings = S.data.settings || {}; S.data.settings.onlineNoticeSeen = true; S.saveNow(); n.remove(); });
+  }
+
+  CB.app = { switchTo, renderScreen, renderSelect, setArchived, addWidget, toggleFullscreen, setBackground };
   if (ensureActiveCurrent()) S.saveNow();
   renderScreen();
 })();

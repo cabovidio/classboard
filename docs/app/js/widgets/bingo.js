@@ -388,6 +388,11 @@
       }
 
       ball.addEventListener('click', () => { if (auto) auto.t = 0; draw(); });
+      // presenter remote: forward = draw the next one, back = undo
+      body.cbRemote = {
+        next: () => { if (auto) auto.t = 0; draw(); },
+        prev: () => { const u = $('.bg-undo'); if (!u.disabled) u.click(); }
+      };
       reveal.addEventListener('click', () => { state.shown = !state.shown; ctx.save(); render(); });
       board.addEventListener('click', e => {
         const b = e.target.closest('.bg-cell'); if (!b || rolling) return;

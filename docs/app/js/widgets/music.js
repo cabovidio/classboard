@@ -12,7 +12,7 @@ CB.registerWidget('music', {
     if (state.volume == null) state.volume = 0.5;
     if (!state.sel) state.sel = 'g:ocean';
 
-    const BUILT_IN = { canon: '🎼 Gentle canon in D', marimba: '🎶 Little marimba dance', silent: '🎄 Silent Night (music box)', jingle: '🔔 Jingle Bells', ocean: '🌊 Ocean waves', rain: '🌧️ Gentle rain', brown: '🌫️ Soft background hum' };
+    const BUILT_IN = { canon: '🎼 Gentle canon in D', marimba: '🎶 Little marimba dance', sunny: '🌞 Sunny day (marimba and strings)', silent: '🎄 Silent Night (music box)', jingle: '🔔 Jingle Bells', ocean: '🌊 Ocean waves', rain: '🌧️ Gentle rain', brown: '🌫️ Soft background hum' };
 
     body.innerHTML = `
       <div class="mu-now">Nothing playing</div>
@@ -584,6 +584,145 @@ CB.registerWidget('music', {
       };
     }
 
+    /* 🌞 Sunny day: an original lilting piece in 3/4, in the style of layered Orff-like mallet music
+       (marimba broken chords, xylophone tune, warm strings, soft shaker). Melody and chords are original. */
+    function makeSunny() {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const BEAT = 60 / 126;
+      const m = n => 440 * Math.pow(2, (n - 69) / 12);
+      // 16 bars of 3 beats: [bass root, chord] (F major)
+      const F = [53, [65, 69, 72]], CE = [52, [64, 67, 72]], DM = [50, [62, 65, 69]], BB = [46, [62, 65, 70]],
+        FA = [45, [65, 69, 72]], C = [48, [64, 67, 72]], AM = [45, [64, 69, 72]], GM = [43, [62, 67, 70]];
+      const BARS = [F, CE, DM, BB, FA, BB, C, C, DM, AM, BB, F, GM, C, F, F];
+      // the tune: [note, beats]
+      const TUNE = [
+        [72, 1], [77, 1], [81, 1], [79, 2], [76, 1], [77, 1], [74, 1], [77, 1], [82, 1.5], [81, .5], [77, 1],
+        [72, 1], [77, 1], [81, 1], [82, 2], [81, 1], [79, 1], [76, 1], [72, 1], [74, 1.5], [76, .5], [79, 1],
+        [81, 1], [77, 1], [74, 1], [76, 1], [72, 1], [76, 1], [77, 1], [79, 1], [82, 1], [81, 2], [77, 1],
+        [79, 1], [82, 1], [79, 1], [76, 1], [79, 1], [84, 1], [81, 1.5], [79, .5], [77, 1], [77, 3]
+      ];
+      // how each 16-bar round is dressed: tune instrument, strings, shaker, second marimba
+      const ROUNDS = [
+        { tune: null, strings: false, shaker: false, second: false },
+        { tune: 'xylo', strings: false, shaker: false, second: false },
+        { tune: 'xylo', strings: true, shaker: true, second: false },
+        { tune: 'xylo8', strings: true, shaker: true, second: true },
+        { tune: 'mar', strings: true, shaker: false, second: false }
+      ];
+
+      const rev = ac.createConvolver();
+      const ir = ac.createBuffer(2, ac.sampleRate * 2.2, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2);
+      }
+      rev.buffer = ir;
+      const dry = ac.createGain(); dry.gain.value = 0.8;
+      const wet = ac.createGain(); wet.gain.value = 0.3;
+      const comp = ac.createDynamicsCompressor();
+      const master = ac.createGain(); master.gain.value = 0.0001;
+      dry.connect(comp); rev.connect(wet).connect(comp); comp.connect(master).connect(ac.destination);
+      master.gain.exponentialRampToValueAtTime(Math.max(0.0001, state.volume * 2.0), ac.currentTime + 2);
+      const noise = ac.createBuffer(1, ac.sampleRate * 0.2, ac.sampleRate);
+      { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+
+      function out(node, pan, wetOnly) {
+        const p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+        const o = p ? (p.pan.value = pan, node.connect(p), p) : node;
+        if (!wetOnly) o.connect(dry);
+        o.connect(rev);
+      }
+      function mallet(freq, t, vol, pan, len, bright) {
+        const env = ac.createGain(), env2 = ac.createGain();
+        const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+        const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * (bright ? 3 : 4);
+        o1.connect(env); o2.connect(env2); env2.connect(env); out(env, pan);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        env2.gain.setValueAtTime(bright ? 0.5 : 0.35, t); env2.gain.exponentialRampToValueAtTime(0.001, t + (bright ? 0.12 : 0.08));
+        o1.start(t); o2.start(t); o1.stop(t + len + 0.05); o2.stop(t + len + 0.05);
+      }
+      function strings(notes, t, dur, vol) {
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.4;
+        const env = ac.createGain(); lp.connect(env); out(env, 0, false);
+        notes.forEach((n, i) => [-6, 6].forEach(c => {
+          const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = m(n); o.detune.value = c + i;
+          o.connect(lp); o.start(t); o.stop(t + dur + 1.6);
+        }));
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(vol, t + Math.min(1.2, dur * 0.4));
+        env.gain.setValueAtTime(vol, t + dur * 0.8);
+        env.gain.linearRampToValueAtTime(0.0001, t + dur + 1.4);
+      }
+      function shaker(t, vol) {
+        const src = ac.createBufferSource(); src.buffer = noise;
+        const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+        const env = ac.createGain(); src.connect(hp).connect(env); out(env, 0.3);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        src.start(t); src.stop(t + 0.12);
+      }
+
+      function roundEvents(r) {
+        const R = ROUNDS[r % ROUNDS.length], ev = [];
+        BARS.forEach(([root, ch], bar) => {
+          const b0 = bar * 3;
+          ev.push({ k: 'bass', n: root, b: b0, v: 0.2 });
+          if (r % ROUNDS.length !== 0 || bar >= 4) ev.push({ k: 'bass', n: root + 12, b: b0 + 2, v: 0.09 });
+          // broken chords in quavers: low, top, middle, top, low+octave, top
+          const pat = [ch[0], ch[2], ch[1], ch[2], ch[0] + 12, ch[2]];
+          pat.forEach((n, i) => ev.push({ k: 'mar', n, b: b0 + i * 0.5, v: i === 0 ? 0.1 : i % 2 ? 0.06 : 0.08 }));
+          if (R.second) ev.push({ k: 'mar2', n: ch[1] + 12, b: b0 + 1, v: 0.06 }, { k: 'mar2', n: ch[2] + 12, b: b0 + 2, v: 0.05 });
+          if (R.strings && bar % 2 === 0) ev.push({ k: 'str', ch: [root + 12, ...ch], b: b0, d: 6, v: 0.022 });
+          if (R.shaker) for (let i = 0; i < 6; i++) ev.push({ k: 'shk', b: b0 + i * 0.5, v: i % 2 ? 0.02 : 0.035 });
+        });
+        if (R.tune) {
+          let b = 0;
+          TUNE.forEach(([n, d]) => {
+            if (n) {
+              if (R.tune === 'mar') ev.push({ k: 'lead', n: n - 12, b, v: 0.11 });
+              else ev.push({ k: 'xylo', n, b, v: 0.075 });
+              if (R.tune === 'xylo8') ev.push({ k: 'xylo', n: n + 12, b, v: 0.03 });
+            }
+            b += d;
+          });
+        }
+        return ev.sort((a, b) => a.b - b.b);
+      }
+
+      const ROUND = 48 * BEAT;
+      let round = 0, roundStart = ac.currentTime + 0.3, queue = roundEvents(0), qi = 0;
+      const timer = setInterval(() => {
+        const horizon = ac.currentTime + 0.6;
+        for (;;) {
+          if (qi >= queue.length) { round++; roundStart += ROUND; queue = roundEvents(round); qi = 0; }
+          const e = queue[qi], t = roundStart + e.b * BEAT;
+          if (t > horizon) break;
+          if (t >= ac.currentTime - 0.05) {
+            if (e.k === 'xylo') mallet(m(e.n), t, e.v, 0.3, 0.5, true);
+            else if (e.k === 'lead') mallet(m(e.n), t, e.v, 0.15, 0.9, false);
+            else if (e.k === 'bass') mallet(m(e.n), t, e.v, -0.1, 1.1, false);
+            else if (e.k === 'mar2') mallet(m(e.n), t, e.v, 0.35, 0.5, false);
+            else if (e.k === 'str') strings(e.ch, t, e.d * BEAT, e.v);
+            else if (e.k === 'shk') shaker(t, e.v);
+            else mallet(m(e.n), t, e.v, -0.3, 0.45, false);
+          }
+          qi++;
+        }
+      }, 100);
+
+      return {
+        setVolume(v) { master.gain.setTargetAtTime(Math.max(0.0001, v * 2.0), ac.currentTime, 0.1); },
+        stop() {
+          clearInterval(timer);
+          master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.4);
+          setTimeout(() => ac.close(), 1500);
+        }
+      };
+    }
+
     /* ---------- Playing ---------- */
     function stopAll() {
       if (gen) { gen.stop(); gen = null; }
@@ -595,7 +734,7 @@ CB.registerWidget('music', {
       state.sel = sel; ctx.save(); list.value = sel;
       const [k, v] = sel.split(':');
       if (k === 'g') {
-        gen = v === 'canon' ? makeCanon() : v === 'marimba' ? makeMarimba() : v === 'gassen' ? makeMarimba(true) : v === 'silent' ? makeSilentNight() : v === 'jingle' ? makeJingle() : makeGen(v);
+        gen = v === 'canon' ? makeCanon() : v === 'marimba' ? makeMarimba() : v === 'sunny' ? makeSunny() : v === 'gassen' ? makeMarimba(true) : v === 'silent' ? makeSilentNight() : v === 'jingle' ? makeJingle() : makeGen(v);
         playing = true; playBtn.textContent = '⏸'; setNow('♪ ' + BUILT_IN[v]);
         return;
       }

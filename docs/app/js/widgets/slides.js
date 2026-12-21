@@ -175,8 +175,7 @@ setTimeout(async () => {
 /* Presenter remotes (USB clickers) press Page Down / Page Up or the arrow keys.
    Those only reach the slides when the slide has focus. If ClassBoard itself
    has focus, the first press hands focus to the slides; the next press moves the slide.
-   Remotes' "start show" button presses F5, which would reload the page, so that is blocked
-   while a Slides widget is on screen (use Ctrl+R to reload instead). */
+   Remotes' "start show" button (F5) switches full screen on and off (app.js). */
 document.addEventListener('keydown', e => {
   const t = e.target;
   if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
@@ -186,11 +185,6 @@ document.addEventListener('keydown', e => {
     const f = frames.find(x => x.closest('.widget').classList.contains('solo')) ||
       frames.find(x => x.closest('.widget').classList.contains('maximised')) || frames[0];
     if (f.cbUnstick) { e.preventDefault(); f.cbUnstick(); }
-    return;
-  }
-  if (e.key === 'F5') {
-    e.preventDefault();
-    CB.toast('F5 is used by presenter remotes. To reload ClassBoard, press Ctrl+R.');
     return;
   }
   if (['PageDown', 'PageUp', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', ' '].includes(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) {

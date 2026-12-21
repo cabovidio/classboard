@@ -1,12 +1,15 @@
 /* Noise meter: listens through the laptop microphone and shows how loud the room is.
-   Nothing is recorded or saved. The level is relative (not calibrated decibels):
-   press "Calibrate" while the class is at an OK working noise and the limit is set
-   just above it. Short spikes (a cough, a dropped book) are smoothed out. */
+   Nothing is recorded or saved. The level is relative (not real decibels).
+   🎯 Calibrate: press while the class works at a good noise level. ClassBoard listens for 5 seconds
+   and moves the scale so that level sits just under halfway, with the limit well above it (about
+   15 dB louder, roughly "the room got noticeably noisier"). Sensitivity fine-tunes that (±12 dB).
+   Short spikes (a cough, a dropped book) are smoothed out, and it has to stay too loud for 3 seconds. */
 CB.registerWidget('noise', {
   label: 'Noise meter', icon: '🔊', size: { w: 0.3, h: 0.46 },
   mount(body, state, ctx) {
-    if (state.sensitivity == null || state.v !== 2) { state.sensitivity = 40; state.v = 2; }
-    if (state.limit == null) state.limit = 75;
+    // v3: gentler scale (1.6 per dB), calibration moves the scale itself
+    if (state.v !== 3) { state.sensitivity = 50; state.limit = 70; state.offset = 70; state.v = 3; }
+    if (state.offset == null) state.offset = 70;
     if (state.alarm == null) state.alarm = true;
 
     body.innerHTML = `
@@ -18,7 +21,7 @@ CB.registerWidget('noise', {
       </div>
       <div class="nm-msg">Starting microphone…</div>
       <div class="nm-settings">
-        <button data-a="calibrate" class="nm-cal" title="Press while the class is at an OK noise level">🎯 Calibrate</button>
+        <button data-a="calibrate" class="nm-cal" title="Press while the class works at a good noise level: the bar will then sit just under halfway for that noise">🎯 Calibrate</button>
         <label>Sensitivity <input type="range" class="nm-sens" min="0" max="100"></label>
         <label>Limit <input type="range" class="nm-lim" min="20" max="98"></label>
         <label class="nm-check"><input type="checkbox" class="nm-alarm"> Chime when too loud</label>
@@ -36,7 +39,7 @@ CB.registerWidget('noise', {
     sens.value = state.sensitivity; lim.value = state.limit; alarm.checked = state.alarm;
 
     let stream = null, actx = null, raf = null, alive = true;
-    let level = 0, loudSince = 0, lastChime = 0;
+    let level = 0, sdb = -60, loudSince = 0, lastChime = 0;
     let calibrating = null; // { until, samples[] }
 
     function drawLimit() { limitEl.style.bottom = state.limit + '%'; }
@@ -46,8 +49,8 @@ CB.registerWidget('noise', {
     retry.addEventListener('click', start);
     calBtn.addEventListener('click', () => {
       if (!stream) { ctx.toast('The microphone is not on yet.'); return; }
-      calibrating = { until: performance.now() + 4000, samples: [] };
-      calBtn.disabled = true; calBtn.textContent = '🎯 Listening… (4 s)';
+      calibrating = { until: performance.now() + 5000, samples: [] };
+      calBtn.disabled = true; calBtn.textContent = '🎯 Listening… (5 s)';
     });
 
     async function start() {
@@ -73,12 +76,13 @@ CB.registerWidget('noise', {
           let sum = 0;
           for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
           const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-9);   // about -90 (silent) to 0 (very loud)
-          // Sensitivity 0..100 moves the scale by 30 dB. At 40, roughly -55 dB reads 0 and -5 dB reads 100.
-          const target = Math.max(0, Math.min(100, (db + 55 + (state.sensitivity - 40) * 0.3) * 2));
-          // Smooth over about a second, so short bangs and coughs don't count
-          const k = 1 - Math.exp(-dt / (target > level ? 0.6 : 1.2));
+          // 1.6 bar-% per dB (a 62 dB range); offset comes from calibrating; sensitivity ±12 dB
+          const target = Math.max(0, Math.min(100, (db + state.offset + (state.sensitivity - 50) * 0.25) * 1.6));
+          // Smooth over a second or two, so short bangs and coughs don't count
+          const k = 1 - Math.exp(-dt / (target > level ? 1.0 : 1.5));
           level += (target - level) * k;
-          if (calibrating) finishCalibration(now);
+          sdb += (db - sdb) * (1 - Math.exp(-dt / 1.2));                    // the same smoothing, in dB, for calibrating
+          if (calibrating) finishCalibration(now, sdb);
           update(now);
         };
         raf = requestAnimationFrame(loop);
@@ -91,30 +95,34 @@ CB.registerWidget('noise', {
       }
     }
 
-    function finishCalibration(now) {
-      calibrating.samples.push(level);
+    function finishCalibration(now, db) {
+      if (isFinite(db)) calibrating.samples.push(db);
       if (now < calibrating.until) return;
       const sorted = calibrating.samples.slice().sort((a, b) => a - b);
-      const typical = sorted[Math.floor(sorted.length * 0.8)] || level;   // a busy-but-OK moment
-      state.limit = Math.round(Math.min(95, Math.max(25, typical + 15)));
-      lim.value = state.limit; ctx.save(); drawLimit();
+      const typical = sorted[Math.floor(sorted.length * 0.7)];             // a busy-but-OK moment
       calibrating = null;
       calBtn.disabled = false; calBtn.textContent = '🎯 Calibrate';
-      ctx.toast('Limit set just above the current noise level.');
+      if (typical == null) { ctx.toast('Could not hear anything. Is the microphone on?'); return; }
+      // put that noise at 45% of the bar, with sensitivity in the middle and the limit at 70%
+      state.offset = 45 / 1.6 - typical;
+      state.sensitivity = 50; sens.value = 50;
+      state.limit = 70; lim.value = 70;
+      ctx.save(); drawLimit();
+      ctx.toast('Calibrated: this noise level now sits just under halfway. Too loud is about 15 dB above it.');
     }
 
     function update(t) {
       fill.style.height = level + '%';
       const ratio = level / state.limit;
-      const zone = ratio >= 1 ? 'loud' : ratio >= 0.8 ? 'warn' : 'ok';
+      const zone = ratio >= 1 ? 'loud' : ratio >= 0.85 ? 'warn' : 'ok';
       body.dataset.zone = zone;
       face.textContent = zone === 'loud' ? '😣' : zone === 'warn' ? '😐' : '🙂';
       if (zone === 'loud') {
         if (!loudSince) loudSince = t;
-        // Over the limit for 2 seconds: chime, then again every 6 seconds while it stays loud
-        if (state.alarm && t - loudSince > 2000 && t - lastChime > 6000) { CB.chime(3); lastChime = t; }
+        // Over the limit for 3 seconds: chime, then again every 8 seconds while it stays loud
+        if (state.alarm && t - loudSince > 3000 && t - lastChime > 8000) { CB.chime(3); lastChime = t; }
       } else loudSince = 0;
-      body.classList.toggle('nm-shout', zone === 'loud' && t - loudSince > 2000);
+      body.classList.toggle('nm-shout', zone === 'loud' && t - loudSince > 3000);
     }
 
     drawLimit();

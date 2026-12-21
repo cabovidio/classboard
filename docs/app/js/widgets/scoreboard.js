@@ -28,11 +28,11 @@
         list.style.setProperty('--rows', state.teams.length);
         list.innerHTML = state.teams.map((t, i) => `
           <div class="sb-team${lead && t.score === top ? ' sb-lead' : ''}" data-id="${t.id}" style="--c:${COLOURS[i % COLOURS.length]}">
+            <button class="sb-del" title="Remove this team">✕</button>
             <button class="sb-name" title="Click to rename">${esc(t.name)}</button>
             <button class="sb-minus" title="Take a point away">−</button>
             <span class="sb-score">${t.score}</span>
             <button class="sb-plus" title="Add a point">+</button>
-            <button class="sb-del" title="Remove this team">✕</button>
           </div>`).join('');
       }
 

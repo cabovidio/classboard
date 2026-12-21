@@ -104,6 +104,7 @@
         cv.style.transform = `rotate(${angle}deg)`;
       }
 
+      body.cbRemote = { next: () => spin() };   // presenter remote: forward = spin
       function spin() {
         if (spinning || !state.options.length) return;
         result.hidden = true;

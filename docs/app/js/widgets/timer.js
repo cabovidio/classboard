@@ -86,6 +86,8 @@ CB.registerWidget('timer', {
       } else setDuration(showing() + sec);
     }
 
+    // presenter remote: forward = start / pause, back = reset
+    body.cbRemote = { next: () => (endAt ? pause() : start()), prev: () => reset() };
     body.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (b) {

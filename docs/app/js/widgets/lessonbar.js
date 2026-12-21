@@ -31,11 +31,43 @@
         const c = CB.store.current().widgets.find(w => w.type === 'clock' && w.state && w.state.end);
         if (c) { state.end = c.state.end; if (c.state.start) state.start = c.state.start; delete c.state.end; delete c.state.start; ctx.save(); }
       }
-      body.innerHTML = `<div class="lb-time lb-time-top"></div><div class="lb-track"><div class="lb-fill"></div></div>
+      if (!Array.isArray(state.marks)) state.marks = [];
+      body.innerHTML = `<div class="lb-time lb-time-top"></div><div class="lb-track"><div class="lb-fill"></div></div><div class="lb-marks"></div>
         <div class="lb-time lb-time-bot"></div><div class="lb-next"></div><div class="lb-tip"></div>`;
       const nextEl = body.querySelector('.lb-next');
       const tTop = body.querySelector('.lb-time-top'), tBot = body.querySelector('.lb-time-bot');
       const track = body.querySelector('.lb-track'), fill = body.querySelector('.lb-fill'), tip = body.querySelector('.lb-tip');
+      const marksEl = body.querySelector('.lb-marks');
+
+      /* Markers: little lines across the bar, e.g. "DINT finished by here". Stored as a share of the
+         teaching time (start → pack-up), so they sit at the same point in every lesson.
+         Click the bar to add one (up to 5); click a marker to remove it. */
+      let elapsed = -1;   // share of teaching time gone, for greying out markers already passed
+      function drawMarks() {
+        marksEl.innerHTML = state.marks.map((f, i) =>
+          `<div class="lb-mark${elapsed >= f ? ' passed' : ''}" data-i="${i}" style="top:${(f * 100).toFixed(1)}%" title="Marker. Click to remove it"></div>`).join('');
+      }
+      let clickTimer = null, downAt = null;
+      // the whole bar is also the drag handle, so only a click that didn't move counts
+      ctx.el.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; }, true);
+      ctx.el.addEventListener('click', e => {
+        if (e.target.closest('button, .widget-resize')) return;
+        if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
+        const mk = e.target.closest('.lb-mark');
+        clearTimeout(clickTimer);
+        // wait a moment, so a double-click (settings) doesn't add a marker
+        clickTimer = setTimeout(() => {
+          if (mk) { state.marks.splice(+mk.dataset.i, 1); }
+          else {
+            if (state.marks.length >= 5) { ctx.toast('Up to 5 markers. Click one to remove it.'); return; }
+            const r = track.getBoundingClientRect();
+            const f = Math.round(Math.max(0.02, Math.min(0.98, (e.clientY - r.top) / r.height)) * 100) / 100;
+            state.marks.push(f); state.marks.sort((a, b) => a - b);
+          }
+          ctx.save(); drawMarks();
+        }, 260);
+      });
+      ctx.el.addEventListener('dblclick', () => clearTimeout(clickTimer), true);
       ctx.el.querySelector('.widget-head').title = 'Drag to move. Double-click for settings.';
 
       let test = null;
@@ -46,16 +78,19 @@
         if (test && CB.lesson.testOver(test)) { test = null; ctx.el.classList.remove('testing'); }
         const n = nowMs(), L = lesson(n);
         let h = 0, colour = 'transparent', red = false, text, trackTint = '';
+        const ttMode = CB.timetable && CB.timetable.mode ? CB.timetable.mode() : 'on';
         if (!L) {
-          text = 'No lesson now. Double-click to set the bell time, or import your timetable.';
+          text = ttMode !== 'on' && CB.store.data.timetable
+            ? `Timetable ${ttMode === 'today' ? 'off for today' : 'off'}: no lesson times. Double-click to type a start and bell time for a one-off lesson.`
+            : 'No lesson now. Double-click to set the bell time, or import your timetable.';
         } else {
           const w = CB.lesson.where(state, L, n);
-          if (w.phase === 'before') { h = 1; colour = hsl(48, 15, 94); text = `Lesson starts ${hm(L.start)}`; }
+          if (w.phase === 'before') { h = 1; colour = hsl(48, 28, 90); text = `Lesson starts ${hm(L.start)}`; }
           else if (w.phase === 'teach') {
             h = w.left;
             const done = (n - L.start) / (w.warnFrom - L.start);          // 0 → 1 across the teaching part
             const q = done * done;                                         // stays almost white until late in the lesson
-            colour = hsl(48, lerp(15, 60, q), lerp(94, 82, q));
+            colour = hsl(48, lerp(28, 60, q), lerp(90, 80, q));
             text = `${Math.ceil((w.packAt - n) / 60000)} min left`;
           } else if (w.phase === 'warm') {
             h = w.left;
@@ -72,13 +107,16 @@
           if (test) text = '🧪 Test · ' + text;
         }
         track.style.boxShadow = red ? '' : trackTint;
+        const el2 = !L ? -1 : (() => { const w2 = CB.lesson.where(state, L, n); return w2.phase === 'before' ? 0 : 1 - w2.left; })();
+        if (Math.abs(el2 - elapsed) > 0.001 || marksEl.childElementCount !== state.marks.length) { elapsed = el2; drawMarks(); }
 
         CB.lessonPhase = { phase: L ? CB.lesson.where(state, L, n).phase : 'none', at: Date.now(), classId: CB.store.data.currentId };
         // Outside the lesson: the class's next lesson, written along the bar (for planning; gone during the lesson)
         const inLesson = L && !['before', 'over', 'none'].includes(CB.lesson.where(state, L, n).phase);
-        const nx = !inLesson && !test && CB.timetable && CB.timetable.nextFor ? CB.timetable.nextFor(CB.store.data.currentId) : null;
+        const nx = !inLesson && !test && ttMode === 'on' && CB.timetable && CB.timetable.nextFor ? CB.timetable.nextFor(CB.store.data.currentId) : null;
         let nextText = nx ? 'Next: ' + dayName(nx) + (nx.period ? ' · ' + nx.period : '') + ' · ' + nx.start : '';
-        if (!nx && !inLesson && !test && CB.timetable && CB.timetable.nextWhyNot) {
+        if (!inLesson && !test && ttMode !== 'on' && CB.store.data.timetable) nextText = ttMode === 'today' ? 'Timetable off today' : 'Timetable off';
+        if (!nx && !inLesson && !test && ttMode === 'on' && CB.timetable && CB.timetable.nextWhyNot) {
           // say why there's nothing to show, instead of leaving the bar blank
           const why = CB.timetable.nextWhyNot(CB.store.data.currentId);
           nextText = why === 'none' ? 'No timetable imported' : why === 'absent' ? `${CB.store.current().name} isn't in the timetable` : why === 'holiday' ? 'Holiday: no lessons coming up' : 'No lesson coming up soon';
@@ -86,7 +124,7 @@
         if (nextEl.textContent !== nextText) nextEl.textContent = nextText;
         nextEl.hidden = !nextText;
         if (!L && nx) text = nextText + '–' + nx.end;
-        else if (!L && nextText) text = nextText + (CB.timetable.nextWhyNot(CB.store.data.currentId) === 'none' ? ' (⋯ → Timetable → Import Excel file)' : '');
+        else if (!L && nextText && ttMode === 'on') text = nextText + (CB.timetable.nextWhyNot(CB.store.data.currentId) === 'none' ? ' (⋯ → Timetable → Import Excel file)' : '');
         nextEl.classList.toggle('lb-next-dim', !nx);
 
         // optional times: lesson start at the top, the time the bar empties (pack-up) at the bottom.
@@ -105,7 +143,7 @@
         fill.style.background = colour;
         track.classList.toggle('red', red);
         track.classList.toggle('none', !L);
-        tip.textContent = text;
+        tip.textContent = text + (state.marks.length ? '' : ' · Click the bar to add a marker');
       }
 
       function settings() {
