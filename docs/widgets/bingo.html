@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo · ClassBoard</title>
+<meta name="description" content="Bingo with numbers, maths questions or science keywords, plus printable cards.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ink: #14213d; --soft: #5b6476; --line: #e6e8ee; --bg: #f7f8fb; --brand: #2a5298; --warm: #f59e0b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); line-height: 1.6; }
+  a { color: var(--brand); }
+  header { border-bottom: 1px solid var(--line); background: #fff; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .logo { font-weight: 800; font-size: 19px; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+  header nav a { margin-left: 18px; text-decoration: none; color: var(--soft); font-weight: 600; font-size: 15px; }
+  main { padding: 36px 0 60px; }
+  .crumb { font-size: 14px; color: var(--soft); }
+  h1 { font-size: 38px; margin: 6px 0 8px; display: flex; align-items: center; gap: 14px; }
+  h1 .ic { font-size: 44px; }
+  .what { font-size: 19px; color: var(--soft); margin: 0 0 26px; }
+  .shot { width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,33,61,0.10); margin-bottom: 28px; background: var(--bg); }
+  h2 { font-size: 22px; margin: 30px 0 10px; }
+  ol, ul { padding-left: 22px; } li { margin: 6px 0; }
+  .tips { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 20px; }
+  .tips h2 { margin-top: 4px; }
+  kbd { display: inline-block; padding: 0 6px; border: 1px solid #cbd2e0; border-bottom-width: 2px; border-radius: 5px; background: #f8fafc; font: 600 13px system-ui, sans-serif; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; border-top: 1px solid var(--line); padding-top: 20px; font-weight: 600; }
+  .pager a { text-decoration: none; }
+  .note { color: var(--soft); font-size: 15px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="../"><img src="../favicon.svg" alt="" width="28" height="28">ClassBoard</a>
+  <nav><a href="../#widgets">All widgets</a><a href="../#install">Get it</a><a href="../app/" target="_blank" rel="noopener">Try it</a></nav>
+</div></header>
+<main><div class="wrap">
+  <div class="crumb"><a href="../#widgets">Widgets</a> ›</div>
+  <h1><span class="ic">🎱</span>Bingo</h1>
+  <p class="what">Bingo with numbers, maths questions or science keywords, plus printable cards.</p>
+  <img class="shot" src="../img/w-bingo.jpg" alt="The Bingo widget">
+  <h2>How to use it</h2><ol><li>Click the ball or card to draw the next one. It never repeats.</li><li>Point at it and press <b>⚙ Game</b> to choose: 🎱 <b>Numbers</b> (1 to a maximum you set), ➗ <b>Maths</b> (the screen shows 7 × 8, pupils cross off 56) or 🔤 <b>Keywords</b> (the screen shows a definition, pupils cross off the word).</li><li><b>🖨 Cards</b> prints as many different cards as you need, 4 per A4 page, with a teacher sheet.</li></ol>
+  <h2>More you can do</h2><ul><li>Keyword packs: AQA 2026 Y7, Y8 and Y9 Science, Y10 and Y11 Biology, Chemistry and Physics, or <b>✎ My own list</b> (one per line: keyword = definition).</li><li>In Maths and Keywords the board is hidden so it doesn't give answers away. <b>Show answer</b> reveals the answer; <b>👁 Board</b> shows the board to check a "Bingo!".</li><li><b>▶ Auto</b> runs it on its own, a new one every few seconds (set the time in ⚙ Game, or − / + while it runs). ⏸ pauses it.</li><li>Click a number on the board to mark it yourself (for example with a real bingo machine). <b>↶ Undo</b> takes back the last one.</li><li>Numbers mode has traditional bingo calls ("Two little ducks").</li><li>🔊 <b>Say it aloud</b> (in ⚙ Game) reads out each number, question or definition, with a choice of voice and a Test button. It uses the voices installed on the computer; on Linux install them with <code>sudo apt install speech-dispatcher espeak-ng</code> and restart the browser.</li><li>ClassBoard can't hear a pupil shout "Bingo!". Pause Auto if it's running, press <b>👁 Board</b> and check their card against the numbers called.</li></ul>
+  
+  <p class="note">In ClassBoard, the <b>?</b> on the widget shows this help too.</p>
+  <div class="pager">
+    <span><a href="qr.html">← 🔳 QR code</a></span>
+    <span><a href="spinner.html">🎡 Spinner →</a></span>
+  </div>
+</div></main>
+</body>
+</html>

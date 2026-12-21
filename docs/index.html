@@ -42,6 +42,13 @@
   .card .ic { font-size: 28px; }
   .card h3 { margin: 8px 0 6px; font-size: 18px; }
   .card p { margin: 0; color: var(--soft); font-size: 15px; }
+  .wgroup { font-size: 20px; margin: 34px 0 2px; }
+  .wsub { color: var(--soft); margin: 0 0 14px; font-size: 15px; }
+  a.wcard { display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+  a.wcard p { flex: 1; }
+  a.wcard .more { margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--brand); opacity: 0.75; }
+  a.wcard:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(20,33,61,0.10); border-color: #c9d3e6; }
+  a.wcard:hover .more { opacity: 1; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
   .split img { width: 100%; border-radius: 12px; box-shadow: 0 12px 36px rgba(20,33,61,0.18); }
   .split ul { padding-left: 20px; color: var(--soft); font-size: 16px; }
@@ -85,6 +92,7 @@
     <a class="logo" href="#"><img src="favicon.svg" alt="" width="30" height="30">ClassBoard</a>
     <nav>
       <a href="#main" class="hide-s">Main screen</a>
+      <a href="#widgets" class="hide-s">Widgets</a>
       <a href="#lessonbar" class="hide-s">Lesson bar</a>
       <a href="#games" class="hide-s">Games</a>
       <a href="#install">Get it</a>
@@ -127,19 +135,45 @@
   </div>
 </section>
 
-<section id="features" class="alt">
+<section id="widgets" class="alt">
   <div class="wrap">
     <h2>Everything on one screen</h2>
-    <p class="sub">Each class gets its own board with its own background and tools. Switch class with one click, or let your timetable do it for you.</p>
+    <p class="sub">Each class gets its own board with its own background and tools. Switch class with one click, or let your timetable do it for you. Click any widget to see how it works.</p>
+<!-- widgets:start -->
+<h3 class="wgroup">Main screen</h3><p class="wsub">Your lesson display: slides, visualiser and iPad, one click apart.</p>
+<div class="grid">
+<a class="card wcard" href="widgets/main.html"><div class="ic">🖥️</div><h3>Main screen</h3><p>Slides, visualiser and iPad in one place, switched with 1, 2, 3.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/slides.html"><div class="ic">📽️</div><h3>Slides</h3><p>Google Slides, PowerPoint, a PDF, YouTube or a web page, worked with a clicker.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/visualiser.html"><div class="ic">📷</div><h3>Visualiser</h3><p>Your document camera or webcam live, with freeze, flip and save.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/screen.html"><div class="ic">📺</div><h3>Screen share</h3><p>Your iPad (AirServer or UxPlay) or any other window, trimmed to fit.</p><span class="more">How it works →</span></a>
+</div>
+<h3 class="wgroup">Time</h3><p class="wsub">Keep the lesson moving without anyone watching the clock.</p>
+<div class="grid">
+<a class="card wcard" href="widgets/lessonbar.html"><div class="ic">🌡️</div><h3>Lesson bar</h3><p>A slim bar that drains through the lesson and turns red at pack-up time.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/clock.html"><div class="ic">🕒</div><h3>Clock</h3><p>The time, the date and the class name, big and clear.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/timer.html"><div class="ic">⏳</div><h3>Timer</h3><p>Countdowns you can change while they run, with a chime at the end.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/stopwatch.html"><div class="ic">⏱️</div><h3>Stopwatch</h3><p>Counts up, for timing an activity or an experiment.</p><span class="more">How it works →</span></a>
+</div>
+<h3 class="wgroup">Classroom</h3><p class="wsub">Instructions, expectations and atmosphere.</p>
+<div class="grid">
+<a class="card wcard" href="widgets/note.html"><div class="ic">📝</div><h3>Note</h3><p>Instructions, objectives and checklists you can tick in front of the class.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/traffic.html"><div class="ic">🚦</div><h3>Traffic light</h3><p>Show the expected noise level or way of working.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/noise.html"><div class="ic">🔊</div><h3>Noise meter</h3><p>How loud the room is, through the laptop microphone. Nothing is recorded.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/music.html"><div class="ic">🎵</div><h3>Music</h3><p>Calm music and sounds made by the browser: no internet, no adverts.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/qr.html"><div class="ic">🔳</div><h3>QR code</h3><p>Turn a link into a QR code pupils can scan. Works offline.</p><span class="more">How it works →</span></a>
+</div>
+<h3 class="wgroup">Games</h3><p class="wsub">For the end of a lesson, or the end of term.</p>
+<div class="grid">
+<a class="card wcard" href="widgets/bingo.html"><div class="ic">🎱</div><h3>Bingo</h3><p>Numbers, maths or science keywords, with printable cards and auto mode.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/spinner.html"><div class="ic">🎡</div><h3>Spinner</h3><p>Pick a topic, a question or a group at random, without repeats.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/scoreboard.html"><div class="ic">🏆</div><h3>Scoreboard</h3><p>Team scores with big + and − buttons.</p><span class="more">How it works →</span></a>
+<a class="card wcard" href="widgets/sticker.html"><div class="ic">🎄</div><h3>Stickers</h3><p>Stickers to decorate the board: drag, resize, change.</p><span class="more">How it works →</span></a>
+</div>
+<!-- widgets:end -->
+    <h3 class="wgroup">And behind it all</h3>
     <div class="grid">
-      <div class="card"><div class="ic">🖥️</div><h3>Main screen</h3><p>Your slides (Google Slides, PowerPoint, PDF), the visualiser and your iPad in one place, switched with 1, 2, 3.</p></div>
-      <div class="card"><div class="ic">🌡️</div><h3>Lesson bar</h3><p>A slim bar that empties as the lesson goes on and turns red at pack-up time. No numbers to distract anyone.</p></div>
-      <div class="card"><div class="ic">⏳</div><h3>Timer and clock</h3><p>Big, clear countdowns you can change while they run, with a gentle chime at the end.</p></div>
-      <div class="card"><div class="ic">📝</div><h3>Notes</h3><p>Do-now tasks, objectives and checklists you can tick off in front of the class.</p></div>
       <div class="card"><div class="ic">🗓️</div><h3>Timetable</h3><p>Import your timetable from Excel (Week A/B, holidays, INSET days). ClassBoard opens the right class each lesson.</p></div>
-      <div class="card"><div class="ic">🎵</div><h3>Calm music</h3><p>Built-in pieces and sounds made by the browser itself: no internet, no adverts, no licences to worry about.</p></div>
-      <div class="card"><div class="ic">🔊</div><h3>Noise meter</h3><p>Shows how loud the room is through the laptop microphone. Nothing is recorded.</p></div>
-      <div class="card"><div class="ic">❓</div><h3>Help built in</h3><p>Every tool has a ? that explains what it does and how to use it.</p></div>
+      <div class="card"><div class="ic">❓</div><h3>Help built in</h3><p>Every widget has a ? that explains what it does and how to use it, the same as these pages.</p></div>
     </div>
   </div>
 </section>
