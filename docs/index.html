@@ -67,6 +67,13 @@
   .bars figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 92px; }
   .bars img { height: 340px; width: auto; }
   .bars figcaption { font-size: 13px; font-weight: 600; color: #14213d; text-align: center; line-height: 1.3; }
+  .cmp { overflow-x: auto; }
+  .cmp table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 15px; }
+  .cmp th, .cmp td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cmp th { background: var(--bg); font-size: 15px; }
+  .cmp td:first-child { color: var(--soft); font-weight: 600; width: 22%; }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp td.both { color: var(--ink); }
   footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--soft); font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   @media (max-width: 820px) { .split { grid-template-columns: 1fr; } nav a.hide-s { display: none; } }
@@ -94,7 +101,7 @@
       <a class="btn main" href="ClassBoard.zip">⬇️ Download ClassBoard</a>
       <a class="btn ghost" href="app/" target="_blank" rel="noopener">▶ Try it in your browser</a>
     </div>
-    <div class="small">"Try it" runs ClassBoard right here in your browser: anything you do stays on your own computer, nothing is sent anywhere.</div>
+    <div class="small">Download for the classroom (works without internet) · Try it online for a quick look. <a href="#which" style="color:#fff">What's the difference?</a></div>
     <div class="small">Version <span id="ver">1.0.1</span> · Windows, Mac and Linux · Works best in Chrome or Edge</div>
     <img class="shot" src="img/main-visualiser.jpg" alt="A ClassBoard screen with the main screen showing a worksheet under the visualiser, the lesson bar on the left, a clock and a timer" width="1440" height="860">
   </div>
@@ -187,8 +194,19 @@
       <div class="step"><h3>Open it</h3><p>Open <b>index.html</b> in Chrome or Edge. Bookmark it so it's one click every lesson.</p></div>
       <div class="step"><h3>Make it yours</h3><p>Rename the demo class, add your classes and import your timetable.</p></div>
     </div>
-    <div class="note">🔒 <b>Your data stays on your computer.</b> Classes, notes and timetables are saved in your browser, not online, so no pupil data leaves the laptop. Use ⋯ → Export backup to move to another computer.<br><br>
-    <b>The "Try it" version</b> works the same way: it runs in your browser and keeps what you do on your own computer, under this website's address. Nobody else can see it, and it's kept until you clear your browsing data (or close a private window). It's separate from the downloaded copy; use Export / Import backup to move between them.</div>
+    <h3 id="which" style="margin-top:36px">Download or try it online?</h3>
+    <p style="color:var(--soft);margin-top:0">It's the same ClassBoard either way. The difference is where it runs from.</p>
+    <div class="cmp">
+      <table>
+        <tr><th></th><th>⬇️ Download</th><th>▶ Try it online</th></tr>
+        <tr><td>Best for</td><td><b>Everyday teaching</b></td><td>A quick look, or showing a colleague</td></tr>
+        <tr><td>Internet</td><td><b>Not needed</b>: it opens from a folder on your laptop</td><td>Needed every time you open it</td></tr>
+        <tr><td>School network</td><td><b>Not affected</b> by school web filters</td><td>Might be blocked by the school's filters</td></tr>
+        <tr><td>Updates</td><td>When you choose: download the new zip</td><td>Always the newest version</td></tr>
+        <tr><td>Your classes and notes</td><td colspan="2" class="both">Kept in your browser on that computer, private to you, never sent anywhere. The two are kept separately: ⋯ → Export / Import backup moves everything between them, or to another computer.</td></tr>
+      </table>
+    </div>
+    <div class="note">🔒 <b>Your data stays on your computer.</b> Classes, notes and timetables are saved in your browser, not online, so no pupil data leaves the laptop. Use ⋯ → Export backup to move to another computer. Because everything lives in the browser, clearing your browsing data (or using a private window) empties it, so export a backup now and then.</div>
     <p style="margin-top:24px">Updating? Download the new zip and unzip it over your old folder. Your classes are kept.</p>
   </div>
 </section>
