@@ -22,17 +22,25 @@
   .logo span.mark { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--brand), var(--brand2)); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
   nav a { margin-left: 22px; text-decoration: none; color: var(--soft); font-weight: 600; font-size: 15px; }
   nav a:hover { color: var(--ink); }
-  .hero { background: linear-gradient(160deg, #1e3c72 0%, #2a5298 55%, #4f7cc9 100%); color: #fff; padding: 72px 0 0; overflow: hidden; }
-  .hero h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
-  .hero p.lead { font-size: clamp(17px, 2vw, 21px); max-width: 720px; margin: 0 0 28px; opacity: 0.92; }
+  .hero { position: relative; background: #f6f5f8 url(img/hero-bg.jpg) center / cover no-repeat; color: var(--ink); padding: 64px 0 72px; overflow: hidden; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: center; max-width: 1240px; }
+  .hero .copy { background: rgba(255,255,255,0.78); backdrop-filter: blur(6px); border-radius: 22px; padding: 34px 34px 28px; box-shadow: 0 10px 40px rgba(20,33,61,0.10); }
+  .hero h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, #e94e9b, #f59e0b 50%, #2bb3e6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { font-size: clamp(16px, 1.6vw, 19px); margin: 0 0 24px; color: #2c3650; }
+  .hero .pic { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 30px rgba(20,33,61,0.18)); }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding: 36px 0 40px; } }
   .btns { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 17px; text-decoration: none; }
   .btn.main { background: var(--warm); color: #1f1300; box-shadow: 0 6px 20px rgba(245,158,11,0.35); }
   .btn.main:hover { background: #fbbf24; }
-  .btn.ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-  .btn.ghost:hover { background: rgba(255,255,255,0.24); }
-  .small { font-size: 14px; opacity: 0.85; margin-top: 12px; }
-  .shot { display: block; width: 100%; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.25); margin-top: 48px; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid #d5d9e3; }
+  .btn.ghost:hover { background: #f1f3f8; }
+  .small { font-size: 14px; color: var(--soft); margin-top: 12px; }
+  .small a { color: var(--brand); }
+  .demo { background: linear-gradient(160deg, #1e3c72 0%, #2a5298 60%, #4f7cc9 100%); color: #fff; padding: 64px 0 72px; text-align: center; }
+  .demo h2 { color: #fff; } .demo p.sub { color: rgba(255,255,255,0.85); margin: 0 auto 28px; }
+  .shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0b1530; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
   section { padding: 80px 0; }
   section.alt { background: var(--bg); }
   h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
@@ -103,19 +111,29 @@
 
 <div class="hero">
   <div class="wrap">
-    <h1>Your classroom screen,<br>ready when the bell goes.</h1>
-    <p class="lead">It follows your timetable, opens the right class as each lesson starts, puts your slides, visualiser, iPad and whiteboard one key apart, counts down to pack-up time, and keeps your lesson plan on your laptop while the class sees the board. Free, and it runs offline from a folder on your laptop.</p>
+    <div class="copy">
+      <h1>Your classroom screen,<br><em>ready when the bell goes.</em></h1>
+      <p class="lead">It follows your timetable, opens the right class as each lesson starts, puts your slides, visualiser, iPad and whiteboard one key apart, counts down to pack-up time, and keeps your lesson plan on your laptop while the class sees the board. Free, and it runs offline from a folder on your laptop.</p>
     <div class="btns">
       <a class="btn main" href="ClassBoard.zip">⬇️ Download ClassBoard</a>
       <a class="btn ghost" href="app/" target="_blank" rel="noopener">▶ Try it in your browser</a>
     </div>
-    <div class="small">Download for the classroom (works without internet) · Try it online for a quick look. <a href="#which" style="color:#fff">What's the difference?</a></div>
+    <div class="small">Download for the classroom (works without internet) · Try it online for a quick look. <a href="#which">What's the difference?</a></div>
     <div class="small">Version <span id="ver">1.2.0</span> · Windows, Mac and Linux · Works best in Chrome or Edge</div>
+    </div>
+    <img class="pic" src="img/hero-pic.webp" width="1350" height="960" alt="ClassBoard on a laptop showing a lesson slide, the lesson bar and a clock, with an iPad beside it and the keys 1 Visualiser, 2 iPad, 3 Slides, 4 Whiteboard">
+  </div>
+</div>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <h2>See it in a minute and a half</h2>
+    <p class="sub">Turn the sound on for music.</p>
     <video class="shot" src="img/demo.mp4" poster="img/demo-poster.jpg" width="1920" height="1080" autoplay muted loop playsinline controls title="Turn the sound on for music" preload="metadata" aria-label="A one-minute demo of ClassBoard: it follows your timetable, the lesson bar, the main screen with slides, visualiser and whiteboard, the Teacher view with your lesson plan, and Eyes on me">
       <img src="img/main-visualiser.jpg" alt="A ClassBoard screen" width="1440" height="860">
     </video>
   </div>
-</div>
+</section>
 
 <section id="main">
   <div class="wrap">
