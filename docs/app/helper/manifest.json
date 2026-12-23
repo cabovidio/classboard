@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "ClassBoard helper",
+  "version": "1.0",
+  "description": "Lets your clicker's Eyes on me (B) and full screen (F5) work in ClassBoard while you are inside Google Slides, PowerPoint or a video.",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://docs.google.com/presentation/*",
+        "https://*.officeapps.live.com/*",
+        "https://onedrive.live.com/*",
+        "https://*.sharepoint.com/*",
+        "https://www.youtube.com/embed/*",
+        "https://www.youtube-nocookie.com/embed/*"
+      ],
+      "js": ["helper.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ]
+}

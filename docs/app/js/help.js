@@ -2,7 +2,7 @@
    CB.help[type] = { what, how: [...], more: [...], tips: [...] } (HTML allowed). */
 CB.help = {
   main: {
-    what: 'Your lesson display in one place: the visualiser (document camera), the iPad or another window, and your slides, each on its own tab. Every tab stays live in the background, so switching is instant.',
+    what: 'Your lesson display in one place: the visualiser (document camera), the iPad or another window, your slides and a ✏️ whiteboard (with graph paper), each on its own tab. Every tab stays live in the background, so switching is instant.',
     how: [
       'Click a tab along the top, or press <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>… to switch. The number keys also work when it is big.',
       'It always opens on the <b>Slides</b> tab, ready for the starter (DINT).',
@@ -54,7 +54,7 @@ CB.help = {
       'The faint <b>⋯</b> in the bottom-right corner: ⟲ Unstick, paste a different link, choose a different PDF, clear, and (for Google decks) switch to the other Google viewer if one doesn\'t load.',
       '<b>Unstick</b> (or <kbd>U</kbd>): after clicking a YouTube video inside a slide, the keyboard is "trapped" in the video and the remote stops working. Unstick gives the control back to the slides.'
     ],
-    tips: ['If Google asks you to sign in inside the slides, sign in to drive.google.com in another tab of the same browser, then reload ClassBoard.', 'Full screen while the slides have the keyboard: <kbd>F</kbd> only works after clicking ClassBoard itself, so use ⋯ → ⛶ Full screen, or <kbd>F11</kbd> (always works; press F11 again to leave).']
+    tips: ['If Google asks you to sign in inside the slides, sign in to drive.google.com in another tab of the same browser, then reload ClassBoard.', 'Full screen while the slides have the keyboard: <kbd>F</kbd> only works after clicking ClassBoard itself, so use ⋯ → ⛶ Full screen, or <kbd>F11</kbd> (always works; press F11 again to leave).', 'With the <b>ClassBoard helper</b> installed in Chrome (see ❓ Help and shortcuts), the clicker\'s <kbd>B</kbd> (Eyes on me) and <kbd>F5</kbd> (full screen) work inside the slides too, with animations and videos as normal.']
   },
   clock: {
     what: 'The time, the date and the class name, big and clear.',
@@ -87,6 +87,7 @@ CB.help = {
       'Between lessons it shows your <b>next lesson</b> for this class (day, period, time) written up the bar.'
     ],
     more: [
+      '<b>Coloured markers</b> (green, purple, blue) come from your lesson plan in the 🧑‍🏫 Teacher view: one where each timed part of the lesson begins. Point at one to see what it is.',
       'Double-click for settings: 🚪 <b>Out by</b> (Auto lets pupils out 3 minutes early when another lesson follows straight away, at the bell before a break), 🎒 <b>Packing</b> time (default 2 min), <b>Warm up</b> (default 10 min), and whether to show the start and pack-up times.',
       '<b>▶ Test</b> runs a pretend lesson in about a minute, so you can see the colours without waiting.',
       '<b>Markers</b>: click the bar to put a small line across it, e.g. near the top for "DINT done by here". When the bar drains past a marker it fades, so you can see at a glance if you\'re behind. Click a marker to remove it. Up to 5; they stay at the same point in every lesson of this class.',
@@ -145,6 +146,37 @@ CB.help = {
     how: ['Paste a link and press <b>Show</b>.', 'Make it big (⤢) so it scans easily from the back of the room.'],
     more: ['Useful for a homework page, a quiz, a form or an exit ticket.']
   },
+  board: {
+    what: 'A whiteboard to write and draw on, with graph paper, squares, lines or dots. It is a tab of the 🖥️ Main screen (press its number to switch to it), and can also be added on its own from ➕ More.',
+    how: [
+      'Choose a colour and a thickness, then draw with the mouse, a touchscreen or a pen.',
+      '<b>✏️ Pen</b>, <b>🖍️ Highlighter</b> (see-through, for marking), <b>📏 Straight line</b> (or hold <kbd>Shift</kbd> while drawing with the pen), <b>🧽 Eraser</b> (rubs out whole lines).',
+      '<b>↶ Undo</b> and <b>↷ Redo</b> (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>), <b>🗑️</b> clears the page.',
+      '<b>Paper</b>: plain, chalkboard, squares, graph paper (1 mm, 5 mm and 1 cm lines), graph paper with axes (one quadrant or four), lined or dots. Each page keeps its own paper.'
+    ],
+    more: [
+      '<b>▶</b> goes to the next page, or starts a new one; <b>◀</b> goes back. Each class keeps its own pages.',
+      '<b>Hold to straighten</b>: draw a line, keep the pen still at the end for half a second, and it turns into a perfectly straight line (keep holding and move to adjust the end). It only happens if what you drew was roughly straight.',
+      '<b>📏▾ Measuring tools</b>: a 📏 ruler, a protractor and a 📐 45° set square. Drag to move them, turn them with their ⟳ (they click into 0°, 15°, 30°, 45°…). They measure in the graph paper\'s centimetres. Draw along the ruler\'s top edge and the line comes out straight. Move the ruler near a straight line you have drawn and it lines up with it and slides along it; the protractor\'s centre jumps to the end of a line, and its base lines up with that line. Press the button again to put it away.',
+      '<b>💾</b> saves the page as a picture, to print or share (e.g. a graph you drew with the class).',
+      'The drawing is kept as lines, so it stays sharp when you resize the board or go full screen.',
+      'On the chalkboard, the black pen writes in white.'
+    ]
+  },
+  facts: {
+    what: 'Optical illusions and amazing science facts that go beyond the curriculum, one card at a time. Add your own facts and pictures to build up your own library.',
+    how: [
+      'The class reads the card (or tries the illusion). Press <b>🤔 Why?</b> to show the explanation; illusions also show the trick (the lines measured, the background taken away).',
+      '<b>▶</b> next card, <b>◀</b> back. Cards come in a shuffled order and don\'t repeat until the whole topic has been seen.',
+      'Choose a topic at the bottom: Optical illusions, Space, Physics, Chemistry, Biology, Human body, Earth, or All topics.'
+    ],
+    more: [
+      '<b>＋ Add</b> your own: a topic (an existing one or a new one), a title, the fact or question, the explanation and a picture (📁 Choose, or copy a picture and press Ctrl+V in the form). Your own facts are kept in this browser for all your classes and go into ⋯ Export backup.',
+      '<b>✎</b> and <b>🗑</b> appear on your own facts to change or remove them.',
+      'The after-image illusion changes by itself after 20 seconds: ask the class to keep staring at the dot.',
+      'Presenter clicker: forward shows Why?, forward again goes to the next card; back hides it again or goes back.'
+    ]
+  },
   dates: {
     what: 'What\'s coming up for this class (tests, mocks, home learning, deadlines, trips) and how long is left, counted in lessons with this class and in school days.',
     how: [
@@ -155,7 +187,7 @@ CB.help = {
     more: [
       '<b>For: All classes</b> puts a date (parents\' evening, mock week) in every class.',
       '<b>Count in</b>: <i>Lessons and school days</i> (for things done in school: tests, practicals, trips) or <i>Days</i>, weekends included (for home learning set online or anything submitted online), shown as Due tomorrow, Due in 5 days. It is set from the type, and you can change it for any date.',
-      'The next holidays come from your timetable\'s Holidays sheet by themselves.',
+      'The next holidays come from your timetable\'s Holidays &amp; other no-class days sheet by themselves.',
       'Lessons are counted from the timetable (Week A/B, holidays and INSET days included); school days skip weekends and holidays.',
       'The class tiles (press C) show each class\'s next date within three weeks.',
       '<b>🔔 Remind me at the start of the lesson</b> (off to start with): when a lesson with this class starts, the next dates show for a few seconds.'
@@ -225,7 +257,8 @@ CB.helpTopics = {
       '<b>⋯ → Export backup</b> saves everything (classes, timetable, PDFs, sounds) in one file. <b>Import backup</b> on another laptop or browser brings it all back.'
     ],
     tips: ['Keys like F, C and H only reach ClassBoard when you last clicked ClassBoard itself, not inside the slides.',
-      '<b>Presenter clicker:</b> forward / back change slides, or work the widget that is ⤢ big, ◉ alone or last clicked: 🎱 Bingo (next / undo), 🎡 Spinner (spin), ⏳ Timer (start-pause / reset), 📝 Notes in 👁 one-at-a-time mode (next line / hide it). The black-screen button (<kbd>B</kbd>) is 👀 Eyes on me. The start-show button (<kbd>F5</kbd>) turns full screen on and off.']
+      '<b>Presenter clicker:</b> forward / back change slides, or work the widget that is ⤢ big, ◉ alone or last clicked: 🎱 Bingo (next / undo), 🎡 Spinner (spin), ⏳ Timer (start-pause / reset), 📝 Notes in 👁 one-at-a-time mode (next line / hide it). The black-screen button (<kbd>B</kbd>) is 👀 Eyes on me. The start-show button (<kbd>F5</kbd>) turns full screen on and off.',
+      '<b>ClassBoard helper for Chrome</b> (in the <code>helper</code> folder inside ClassBoard): makes <kbd>B</kbd> (Eyes on me) and <kbd>F5</kbd> (full screen) work even while you are inside Google Slides, PowerPoint or a video, so the clicker always works. Install it once: open <code>chrome://extensions</code>, switch on <b>Developer mode</b> (top right), click <b>Load unpacked</b> and choose the <code>helper</code> folder. It only works inside ClassBoard, reads nothing and sends nothing anywhere else.']
   },
   classes: {
     title: '🗂️ Your classes',
@@ -238,6 +271,8 @@ CB.helpTopics = {
     more: [
       'With a timetable imported, the tiles are in lesson order: the class you\'re teaching now first (green "Now"), then the soonest next lesson. Each tile shows when it\'s next taught.',
       '<b>📦 Archive</b> hides a class but keeps everything, e.g. when you move school for a while. <b>📦 Archive all</b> does every class; restore them from the Archived section at the bottom.',
+      'At the end of the school year (with an "End of school year" row in your timetable), <b>📦 Start a new school year</b> archives all your classes under that year, e.g. 2026–27. Look back at them any time, bring one back, or <b>🗑 Delete all 2026–27</b> when you no longer need them.',
+      '<b>📋 Copy board from another class…</b> (⋯ menu) copies the background and widgets from any class, archived ones included: handy when a class changes name, e.g. 10CM becomes 11CM.',
       'The tile pictures are real miniatures of each board, updated as you use them.'
     ]
   },
@@ -245,16 +280,22 @@ CB.helpTopics = {
     title: '🗓️ Timetable',
     what: 'Tells ClassBoard when you teach each class, so it opens the right class at the start of each lesson and the Lesson bar knows the times.',
     how: [
+      '<b>✏️ Set up / change</b>: type your timetable into ClassBoard in four steps (bell times, one week or two, your lessons, days that are different), and change it any time. Or use Excel:',
       '<b>⬇️ Download template</b> (also in the templates folder), fill in your bell times and classes in Excel, save it.',
       'Two-week timetable: fill in Week A and Week B. Then tell ClassBoard which week this is with the Week A / Week B buttons.',
-      '<b>Holidays</b> sheet: one row per holiday, INSET day or day off (first and last day). They are skipped everywhere.',
+      '<b>Holidays &amp; other no-class days</b> sheet: one row per holiday, INSET day or day off (first and last day). They are skipped everywhere.',
+      '<b>Half days</b>: put the time school closes in the Holidays &amp; other no-class days sheet\'s <b>Open until</b> column. Lessons after it are left out, and the Lesson bar ends at closing time.',
+      '<b>INSET days</b> and days the <b>school is closed</b> (snow, strike, polling day) have no lessons, like holidays. The <b>first day of the school year</b> starts the timetable again after the summer (and can restart the cycle on Week A).',
+      '<b>End of school year</b>: a row with that name on the Holidays &amp; other no-class days sheet, on the last day of term. After it there are no more next lessons, and ClassBoard offers <b>📦 Start a new school year</b>.',
+      '<b>I\'m away</b> sheet: days you\'re out (training, trips) while school carries on. Your classes keep their lessons; ClassBoard reminds you to set cover.',
       '<b>Import Excel file</b>. Importing replaces the whole timetable; it never deletes classes.'
     ],
     more: [
       '<b>🗓️ Timetable: on / off for today / off</b> (here, in the ⋯ menu, or the 🗓️ on the clock). Off for today is for off-timetable days (trips, exams, activity days): ClassBoard stops switching class and the Lesson bar stops using lesson times, and it all comes back by itself tomorrow.',
       'Break and Lunch rows tell the Lesson bar whether pupils go straight to another lesson (out a few minutes early) or to a break (out at the bell).',
-      'New class names in the file become new classes (it asks first); archived classes in it are restored.',
-      '"Back on" in the Holidays sheet restarts the two-week cycle on Week A or B after that holiday.'
+      'New class names in the file become new classes (it asks first). If a name matches an archived class, you choose: tick it to bring that class back with its board, or leave it to start fresh. Classes you archived yourself are ticked to begin with; last year\'s classes are not.',
+      '<b>📋 Set cover</b> reminders appear a week (5 school days) before a day you\'re away (change how many under Days you\'re away, below the grid): at the top of your class list (<kbd>C</kbd>), here, and once in a short message when ClassBoard opens. Press <b>✓ Cover set</b> when it\'s done. Those lessons show <b>👤 cover</b> on the class tiles.',
+      '"Back on" on the Holidays &amp; other no-class days sheet restarts the two-week cycle on Week A or B after that holiday.'
     ],
     tips: ['Click a class in the timetable grid to open it.']
   },
@@ -284,6 +325,7 @@ CB.helpTopics = {
     more: [
       '<b>⛶ Full screen on first click</b>: ClassBoard covers the whole screen on your first click after opening it.',
       '<b>☀️ Stay awake</b>: stops the laptop dimming or locking the screen while ClassBoard is showing.',
+      '<b>🧑‍🏫 Teacher view (two screens)</b>: set your laptop display to <b>Extend</b> (not Mirror). ClassBoard goes full screen on the projector (Chrome asks once to "manage windows on all your displays"; if it asks for one more click, press the big button) and a Teacher view opens on your laptop that the class never sees: <b>private notes</b> for each class, today\'s lessons (click one to switch class), what\'s coming up, cover reminders, <b>👀 Eyes on me</b>, the Main screen\'s tabs and ◀ ▶ for widgets like the timer, bingo or spinner. <b>📖 Lesson plan</b> (the right-hand side of the Teacher view): a big page for each lesson of the class on the board (from your timetable; one per day without one), with ◀ ▶ to move between lessons. Each row has a <b>time</b>, coloured by kind: <b style="color:#15803d">10</b> = lasts 10 minutes (parts follow on from the start of the lesson), <b style="color:#7e22ce">+10</b> = starts 10 minutes into the lesson, <b style="color:#1d4ed8">10:30</b> = starts at 10:30. Timed parts show as <b>markers in the same colours on the Lesson bar</b> during that lesson. New plans start from your template; <b>✎ Edit template</b> changes it (e.g. add your usual timings). <b>📥 From Word</b> takes the timings and activities from your Word lesson plan (only the first two columns, and only the "Bulk of lesson" row if there is one; parts split by a line of dashes become separate rows), or copy those rows in Word and paste them into the plan. Also <b>📄 Copy last lesson\'s</b>, bigger text and <b>⤢ Big window</b>. In the Teacher view, <kbd>B</kbd>, <kbd>1</kbd>–<kbd>9</kbd> and the clicker work the board, but to change Google Slides with the clicker, click once on the projector screen first.',
       '<b>🎨 Background &amp; themes</b>: see its own ?.'
     ]
   }

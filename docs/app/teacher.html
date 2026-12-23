@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teacher view · ClassBoard</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111827; background: #f3f4f6; }
+  header { flex: none; z-index: 2; background: #111827; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  header select { flex: 1; min-width: 0; font: 700 17px system-ui, sans-serif; background: transparent; color: #fff; border: 0; outline: 0; }
+  header select option { color: #111827; }
+  #clock { font: 700 20px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  #status { background: #1f2937; color: #d1d5db; padding: 6px 14px; font-size: 13.5px; }
+  #status:empty { display: none; }
+  #split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 390px) 1fr; }
+  #split[hidden] { display: none; }
+  main { padding: 10px 12px 30px; display: flex; flex-direction: column; gap: 10px; overflow: auto; border-right: 1px solid #e5e7eb; }
+  #planWrap { min-height: 0; min-width: 0; }
+  .ptitle { margin: 2px 2px 0; font-size: 13px; }
+  .legend { font-size: 12.5px; color: #374151; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 0 4px; }
+  .k { display: inline-block; min-width: 38px; text-align: center; border-radius: 6px; padding: 1px 6px; font-weight: 700; margin-left: 6px; }
+  .k-len { background: #dcfce7; color: #15803d; } .k-from { background: #f3e8ff; color: #7e22ce; } .k-clock { background: #dbeafe; color: #1d4ed8; }
+  .pt.k-len { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .pt.k-from { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+  .pt.k-clock { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+  .pt.k-bad { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+  @media (max-width: 820px) {
+    #split { display: block; overflow: auto; }
+    main { overflow: visible; border-right: 0; }
+    #plan { height: 85vh; }
+  }
+  section { background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; display: flex; justify-content: space-between; align-items: center; }
+  h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 6px 11px; cursor: pointer; }
+  button:hover { background: #f9fafb; }
+  button.on { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; font-weight: 600; }
+  #eyes { width: 100%; padding: 10px; font-size: 16px; font-weight: 700; background: #111827; color: #fff; border: 0; }
+  #eyes.on { background: #dc2626; }
+  .remote { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+  .remote span { flex: 1; }
+  textarea { width: 100%; min-height: 150px; resize: vertical; border: 1px solid #d1d5db; border-radius: 10px; padding: 8px 10px; font: 15px/1.45 system-ui, sans-serif; background: #fffef5; }
+  #saved { font-weight: 400; color: #16a34a; text-transform: none; letter-spacing: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 5px 4px; border-bottom: 1px solid #f3f4f6; display: flex; gap: 8px; align-items: baseline; }
+  li:last-child { border-bottom: 0; }
+  li.live { background: #ecfdf5; border-radius: 8px; font-weight: 600; }
+  li.done { color: #9ca3af; }
+  li .t { font-variant-numeric: tabular-nums; color: #6b7280; min-width: 92px; font-size: 13.5px; }
+  li.click { cursor: pointer; } li.click:hover { background: #f9fafb; }
+  li.board { box-shadow: inset 4px 0 0 #2563eb; }
+  li.board::after { content: 'on the board'; margin-left: auto; font-size: 12px; color: #2563eb; font-weight: 600; }
+  li.off { background: #eff6ff; border-radius: 8px; }
+  .lvl-now { color: #b91c1c; font-weight: 700; } .lvl-soon { color: #92400e; font-weight: 600; }
+  .cover { background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
+  .cover.done { background: #f0fdf4; border-color: #86efac; }
+  .cover small { display: block; color: #7c2d12; }
+  .muted { color: #6b7280; font-size: 13.5px; }
+  #hint { position: fixed; left: 10px; right: 10px; bottom: 10px; background: #111827; color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+  #hint[hidden], [hidden] { display: none !important; }
+  #wait { padding: 30px 20px; text-align: center; color: #374151; }
+  #plan { height: 100%; display: flex; flex-direction: column; padding: 8px 12px 10px; gap: 8px; }
+  #plan .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #plan select { flex: 1; min-width: 160px; font: 600 15px system-ui, sans-serif; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; }
+  #planRows { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #d1d5db; border-radius: 12px; padding: 6px; font-size: 17px; }
+  .pr { display: grid; grid-template-columns: 70px 1fr 26px; gap: 8px; align-items: start; padding: 4px 2px; border-bottom: 1px solid #f3f4f6; }
+  .pr:last-child { border-bottom: 0; }
+  .pt { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px; font: 600 1em system-ui, sans-serif; text-align: center; color: #6b7280; background: #f8fafc; }
+  .px { width: 100%; min-height: 0; border: 0; resize: none; overflow: hidden; font: 1em/1.45 system-ui, sans-serif; padding: 6px 4px; background: transparent; outline: 0; }
+  .px:focus { background: #fffef5; border-radius: 6px; }
+  .pdel { border: 0; background: transparent; color: #9ca3af; padding: 6px 0; opacity: 0; }
+  .pr:hover .pdel { opacity: 1; }
+  #planTotal { font-size: 13px; color: #1d4ed8; font-weight: 600; } #planTotal.over { color: #b91c1c; }
+  #planWrap.tmpl #planRows { border: 2px dashed #a78bfa; background: #faf5ff; }
+  #planWrap.tmpl [data-p=template] { background: #ede9fe; border-color: #a78bfa; font-weight: 700; }
+  #planSaved { color: #16a34a; font-size: 13px; min-width: 60px; }
+  #planDate { font: 15px system-ui, sans-serif; padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 10px; }
+</style>
+</head>
+<body>
+  <header><span>🧑‍🏫</span><select id="cls" title="Switch the class on the board"></select><span id="clock"></span></header>
+  <div id="status"></div>
+  <div id="wait">Connecting to ClassBoard…<br><span class="muted">Open this from ClassBoard: ➕ More → 🧑‍🏫 Teacher view.</span></div>
+  <div id="split" hidden>
+  <main id="app">
+    <section>
+      <button id="eyes">👀 Eyes on me</button>
+      <div id="tabsBox" hidden><h2 style="margin-top:10px">On the board</h2><div class="row" id="tabs"></div></div>
+      <div id="remBox" hidden><h2 style="margin-top:10px">Widgets <small>◀ back · next ▶</small></h2><div id="remotes"></div></div>
+    </section>
+    <section>
+      <h2>Private notes <span id="saved"></span></h2>
+      <textarea id="note" placeholder="Only you can see this. Reminders, who to check on, answers, what comes next… Kept for this class."></textarea>
+    </section>
+    <section id="coverBox" hidden><h2>Cover</h2><div id="cover"></div></section>
+    <section id="todayBox" hidden><h2>Today <small id="half"></small></h2><ul id="today"></ul></section>
+    <section id="datesBox" hidden><h2>Coming up for this class</h2><ul id="dates"></ul></section>
+    <p class="muted">Keys here: <b>B</b> Eyes on me · <b>1–9</b> board tabs · <b>Page Down / Up</b> the widget the clicker works. To change slides with the clicker, click once on the projector screen first.</p>
+  </main>
+  <div id="planWrap"><div id="plan">
+    <h2 class="ptitle">📖 Lesson plan <small>only you can see this</small></h2>
+    <div class="bar">
+      <button data-p="prev" title="Previous lesson">◀</button>
+      <select id="planSel" title="Which lesson"></select>
+      <input type="date" id="planDate" title="Which day" hidden>
+      <button data-p="next" title="Next lesson">▶</button>
+      <button data-p="now" title="The lesson now, or the next one">Next lesson</button>
+    </div>
+    <div class="bar">
+      <button data-p="template" title="Change the rows every new plan starts with">✎ Edit template</button>
+      <button data-p="copy" title="Copy the plan of the lesson before">📄 Copy last lesson's</button>
+      <button data-p="word" title="Take the timings and activities from a lesson plan in Word (.docx). You can also copy the table's rows in Word and paste them here.">📥 From Word</button>
+      <input type="file" id="wordFile" accept=".docx" hidden>
+      <button data-p="smaller" title="Smaller text">A−</button><button data-p="bigger" title="Bigger text">A+</button>
+      <button data-p="big" title="Make this window fill your laptop screen">⤢ Big window</button>
+      <span id="planTotal"></span><span id="planSaved"></span>
+    </div>
+    <div class="legend"><span class="k k-len">10</span> lasts 10 min <span class="k k-from">+10</span> 10 min into the lesson <span class="k k-clock">10:30</span> starts at 10:30 <span class="muted">· timed parts show as markers on the Lesson bar · paste rows from your Word plan here</span></div>
+    <div id="planRows"></div>
+    <div class="bar"><button data-p="add">＋ Add a row</button></div>
+  </div></div>
+  </div>
+  <div id="hint" hidden></div>
+  <script>window.CB = {};</script>
+  <script src="js/xlsx-reader.js"></script>
+  <script src="js/teacher-view.js"></script>
+</body>
+</html>

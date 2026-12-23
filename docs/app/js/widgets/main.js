@@ -1,4 +1,4 @@
-/* Main screen: the visualiser, the iPad / screen share and slides in ONE widget,
+/* Main screen: the visualiser, the iPad / screen share, slides and a whiteboard in ONE widget,
    with tabs to switch between them. Every tab stays live in the background
    (camera on, window still shared, slides on the same page), so switching is instant.
    - Click a tab, or press 1, 2, 3… (works in full screen too).
@@ -8,7 +8,8 @@
   const KINDS = {
     visualiser: { icon: '📷', label: 'Visualiser' },
     screen: { icon: '📺', label: 'iPad / screen' },
-    slides: { icon: '📽️', label: 'Slides' }
+    slides: { icon: '📽️', label: 'Slides' },
+    board: { icon: '✏️', label: 'Whiteboard' }
   };
 
   CB.registerWidget('main', {
@@ -19,8 +20,14 @@
     },
     mount(body, state, ctx) {
       if (!Array.isArray(state.tabs) || !state.tabs.length) {
-        state.tabs = ['visualiser', 'screen', 'slides'].map(kind => ({ id: CB.store.uid(), kind, st: {} }));
+        state.tabs = ['visualiser', 'screen', 'slides', 'board'].map(kind => ({ id: CB.store.uid(), kind, st: {} }));
         state.active = 0;
+        state.boardAdded = true;
+      }
+      // the Whiteboard tab arrived later: add it once to Main screens made before (it can be removed with ✕)
+      if (!state.boardAdded) {
+        if (!state.tabs.some(t => t.kind === 'board')) state.tabs.push({ id: CB.store.uid(), kind: 'board', st: {} });
+        state.boardAdded = true; ctx.save();
       }
       if (!(state.active >= 0 && state.active < state.tabs.length)) state.active = 0;
       // A lesson starts with the DINT on the slides, so the Main screen always opens on its Slides tab

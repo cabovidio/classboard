@@ -132,7 +132,8 @@
     if (!n) return null;
     const d = n.daysAhead === 0 ? 'Today' : n.daysAhead === 1 ? 'Tomorrow'
       : n.date.toLocaleDateString('en-GB', n.daysAhead < 7 ? { weekday: 'short' } : { weekday: 'short', day: 'numeric', month: 'short' });
-    return { key: '1' + String(n.daysAhead).padStart(3, '0') + n.start, label: d + (n.period ? ' · ' + n.period : '') + ' · ' + n.start };
+    const away = T.awayOn && T.awayOn(n.date);   // you're away that day: someone covers
+    return { key: '1' + String(n.daysAhead).padStart(3, '0') + n.start, label: d + (n.period ? ' · ' + n.period : '') + ' · ' + n.start + (away ? ' · 👤 cover' : '') };
   }
   function makeTile(scr, archived, when) {
     const t = document.createElement('div');
@@ -225,6 +226,7 @@
   function renderTiles() {
     const grid = $('#cpGrid');
     grid.innerHTML = '';
+    if (CB.timetable && CB.timetable.fillNotices) CB.timetable.fillNotices($('#cpNotices'));   // cover reminders, end of year
     const active = S.list().filter(s => !s.archived);
     const archived = S.list().filter(s => s.archived);
     // With a timetable: the class being taught now first, then the soonest next lesson (top left),
@@ -249,7 +251,27 @@
     const ag = $('#cpArchivedGrid');
     ag.innerHTML = '';
     ag.hidden = $('#cpRestoreAll').hidden = !showArchived;
-    if (showArchived) archived.forEach(scr => ag.appendChild(makeTile(scr, true)));
+    if (showArchived) {
+      // grouped: classes you archived yourself, then each past school year (newest first)
+      const years = [...new Set(archived.map(s => s.archivedYear || ''))].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : b.localeCompare(a)));
+      years.forEach(y => {
+        const list = archived.filter(s => (s.archivedYear || '') === y);
+        if (years.length > 1 || y) {
+          const h = document.createElement('div');
+          h.className = 'cp-year';
+          h.innerHTML = `<b>${y ? esc(y) + ' school year' : 'Archived by you'}</b> <small>${list.length} class${list.length > 1 ? 'es' : ''}</small>` +
+            (y ? ` <button class="cp-pill cp-delyear">🗑 Delete all ${esc(y)}</button>` : '');
+          const del = h.querySelector('.cp-delyear');
+          if (del) del.addEventListener('click', () => {
+            if (!confirm(`Delete all ${list.length} classes from ${y} for good? This can't be undone.\n\n(Export a backup first if you might want them.)`)) return;
+            list.forEach(s => { S.remove(s.id); CB.files.del && CB.files.del('snap:' + s.id).catch(() => {}); });
+            S.saveNow(); renderTiles(); toast(`Deleted the ${y} classes.`);
+          });
+          ag.appendChild(h);
+        }
+        list.forEach(scr => ag.appendChild(makeTile(scr, true)));
+      });
+    }
     requestAnimationFrame(fitSnaps);
   }
   function fitSnaps() {
@@ -627,6 +649,8 @@
     } else if (act === 'duplicate') {
       const name = prompt('Name for the copy:', cur.name + ' (copy)');
       if (name && name.trim()) { S.duplicate(cur.id, name.trim()); renderScreen(); }
+    } else if (act === 'copyboard') {
+      copyBoardInto(cur);
     } else if (act === 'timetable') {
       CB.timetable.open();
     } else if (act === 'ttmode') {
@@ -644,6 +668,44 @@
       $('#importFile').click();
     }
   });
+
+  /* Copy another class's board (background and widgets) into this one, e.g. last year's set-up
+     for a class whose name changed (10CM → 11CM). */
+  async function copyBoardInto(cur) {
+    const others = S.list().filter(s => s.id !== cur.id);
+    if (!others.length) { toast('There are no other classes to copy from.'); return; }
+    const opt = s => `<option value="${esc(s.id)}">${esc(s.name)}${s.archived ? ' (archived' + (s.archivedYear ? ', ' + esc(s.archivedYear) : '') + ')' : ''}</option>`;
+    const box = await CB.modal(`Copy a board into "${cur.name}"`, `
+      <p>Copy the background and widgets (notes, timers, lesson bar…) from another class. Key dates are not copied.</p>
+      <label class="md-row">From <select class="md-from">${others.filter(s => !s.archived).map(opt).join('')}${others.some(s => s.archived) ? '<optgroup label="Archived">' + others.filter(s => s.archived).map(opt).join('') + '</optgroup>' : ''}</select></label>
+      ${cur.widgets.length ? `<p class="md-warn">"${esc(cur.name)}" already has ${cur.widgets.length} widget${cur.widgets.length > 1 ? 's' : ''}: they will be replaced.</p>` : ''}`, 'Copy');
+    if (!box) return;
+    const src = S.data.screens[box.querySelector('.md-from').value]; if (!src) return;
+    const copy = JSON.parse(JSON.stringify(src));
+    unmountAll();
+    cur.background = copy.background;
+    cur.widgets = copy.widgets.map(w => Object.assign(w, { id: Math.random().toString(36).slice(2, 10) }));
+    S.saveNow(); renderScreen();
+    toast(`Copied the board from "${src.name}".`);
+  }
+
+  /* A small dialog: resolves with the dialog element (to read its inputs) on OK, or null */
+  CB.modal = function (title, html, okLabel) {
+    return new Promise(resolve => {
+      const m = document.createElement('div');
+      m.className = 'cb-modal';
+      m.innerHTML = `<div class="cb-modal-box" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="cb-modal-body">${html}</div>
+        <div class="cb-modal-row"><span></span><button class="md-cancel">Cancel</button><button class="md-ok">${esc(okLabel || 'OK')}</button></div></div>`;
+      const done = v => { m.remove(); document.removeEventListener('keydown', key, true); resolve(v); };
+      const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(null); } };
+      m.querySelector('.md-cancel').addEventListener('click', () => done(null));
+      m.querySelector('.md-ok').addEventListener('click', () => done(m));
+      m.addEventListener('click', e => { if (e.target === m) done(null); });
+      document.addEventListener('keydown', key, true);
+      document.body.appendChild(m);
+      setTimeout(() => m.querySelector('.md-ok').focus(), 0);
+    });
+  };
 
   $('#importFile').addEventListener('change', e => {
     const f = e.target.files[0];
@@ -874,6 +936,8 @@
     if ($('#eyesBtn')) $('#eyesBtn').classList.toggle('on', on);
   }
   CB.toggleEyes = toggleEyes;
+  // used by the Teacher view: the clicker's next/back for the widget that would get it here
+  CB.remoteKey = dir => { const r = remoteTarget(); if (!r) return false; (dir > 0 ? r.next : r.prev || (() => {}))(); return true; };
   eyes.addEventListener('click', () => toggleEyes(false));
   window.addEventListener('keydown', e => {
     const t = e.target;
@@ -890,6 +954,18 @@
     }
   }, true);
   if ($('#eyesBtn')) $('#eyesBtn').addEventListener('click', () => { closePopovers(); toggleEyes(true); });
+
+  /* The ClassBoard helper (Chrome extension, in the helper folder) runs inside Google Slides,
+     PowerPoint and videos, where ClassBoard can't see the keyboard, and passes on B / . and F5.
+     It asks first ("ping") and only acts after ClassBoard answers. */
+  const HELPER_ORIGIN = /^https:\/\/([\w-]+\.)*(google\.com|youtube\.com|youtube-nocookie\.com|live\.com|sharepoint\.com)$/;
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || d.source !== 'classboard-helper' || !HELPER_ORIGIN.test(e.origin) || !e.source) return;
+    if (d.type === 'ping') { CB.helperOn = true; e.source.postMessage({ source: 'classboard', type: 'pong' }, e.origin); return; }
+    if (d.type === 'key' && d.key === 'eyes') toggleEyes();
+    if (d.type === 'key' && d.key === 'F5') toggleFullscreen();
+  });
 
   /* Stay awake: stops the screen dimming/locking while this page is showing */
   let wakeLock = null;
@@ -924,12 +1000,14 @@
 
   /* The online copy gets its own (green, with a globe) tab icon and title, so it's easy to tell
      apart from the downloaded copy when both are open */
-  if (/^https?:$/.test(location.protocol)) {
+  // and the private working copy gets an orange one
+  const online = /^https?:$/.test(location.protocol);
+  if (online || CB.DEV_BUILD) {
     document.querySelectorAll('link[rel~="icon"]').forEach(l => l.remove());
     const ic = document.createElement('link');
-    ic.rel = 'icon'; ic.type = 'image/svg+xml'; ic.href = 'favicon-online.svg';
+    ic.rel = 'icon'; ic.type = 'image/svg+xml'; ic.href = online ? 'favicon-online.svg' : 'favicon-dev.svg';
     document.head.appendChild(ic);
-    document.title = 'ClassBoard (online)';
+    document.title = online ? 'ClassBoard (online)' : 'ClassBoard (dev)';
   }
 
   /* Running from a website (the online "Try it" copy): say once, clearly, where things are kept */
@@ -941,6 +1019,19 @@
       <button>OK</button>`;
     document.body.appendChild(n);
     n.querySelector('button').addEventListener('click', () => { S.data.settings = S.data.settings || {}; S.data.settings.onlineNoticeSeen = true; S.saveNow(); n.remove(); });
+  }
+
+  /* Not Chrome or Edge: say once that ClassBoard works best there (the clicker helper is a Chrome
+     extension, and full screen, Stay awake and the visualiser behave best in Chrome) */
+  const ua = navigator.userAgent;
+  const chromium = (navigator.userAgentData && (navigator.userAgentData.brands || []).some(b => /Chrom|Edge/.test(b.brand))) ||
+    (/Chrome\/|Edg\//.test(ua) && !/Firefox|FxiOS|OPR\//.test(ua));
+  if (!chromium && !(S.data.settings || {}).browserNoteSeen && !document.getElementById('onlineNote')) {
+    const n = document.createElement('div');
+    n.id = 'onlineNote'; n.className = 'browser-note';
+    n.innerHTML = `<span>🧭 <b>ClassBoard works best in Google Chrome</b> (or Microsoft Edge). In this browser some things may not work or look right, and the clicker helper is only for Chrome.</span><button>OK</button>`;
+    document.body.appendChild(n);
+    n.querySelector('button').addEventListener('click', () => { S.data.settings = S.data.settings || {}; S.data.settings.browserNoteSeen = true; S.saveNow(); n.remove(); });
   }
 
   CB.app = { switchTo, renderScreen, renderSelect, setArchived, addWidget, toggleFullscreen, setBackground };

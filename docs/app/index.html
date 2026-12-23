@@ -31,6 +31,7 @@
     <button data-act="new">➕ New class</button>
     <button data-act="rename">✏️ Rename class</button>
     <button data-act="duplicate">📄 Duplicate class</button>
+    <button data-act="copyboard">📋 Copy board from another class…</button>
     <button data-act="timetable">🗓️ Timetable…</button>
     <button data-act="ttmode" id="ttModeBtn">🗓️ Timetable: on</button>
     <button data-act="clear">🧹 Remove all widgets</button>
@@ -50,6 +51,7 @@
     <button id="bgBtn">🎨 Background &amp; themes…</button>
  <button id="autoFullBtn" title="Cover the whole monitor (no tabs or address bar) on your first click after opening ClassBoard. F switches full screen off and on."><span class="ic">⛶</span> <span>Full screen on first click: on</span></button>
     <button id="eyesBtn" title="Black out the whole board to get attention (B, or the clicker's black-screen button)"><span class="ic">👀</span> <span>Eyes on me (B)</span></button>
+    <button id="teacherBtn" title="Two screens: ClassBoard on the projector, and a Teacher view on your laptop with private notes, today's lessons and remote controls"><span class="ic">🧑‍🏫</span> <span>Teacher view (two screens)</span></button>
     <button id="awakeBtn" title="Stop the screen dimming or locking while ClassBoard is open"><span class="ic">☀️</span> <span>Stay awake: off</span></button>
   </div>
 
@@ -84,6 +86,7 @@
         <button id="cpClose" title="Close (Esc)">✕</button>
       </span>
     </div>
+    <div id="cpNotices" class="cp-notices" hidden></div>
     <div class="cp-grid" id="cpGrid"></div>
     <div id="cpArchived" class="cp-archived" hidden>
       <div class="cp-arch-head">
@@ -112,7 +115,8 @@
       </div>
       <div class="tt-actions">
         <a class="cp-pill" href="templates/ClassBoard-timetable-template.xlsx" download>⬇️ Download template</a>
-        <button id="ttImportBtn" class="cp-pill primary">⬆️ Import Excel file</button>
+        <button class="cp-pill primary" data-tt-setup title="Type in or change your bell times, lessons and special days">✏️ Set up / change</button>
+        <button id="ttImportBtn" class="cp-pill">⬆️ Import Excel file</button>
         <button id="ttAuto" class="cp-pill"></button>
         <span id="ttWeek" class="tt-week"></span>
         <button id="ttClear" class="cp-pill danger">Remove timetable</button>
@@ -140,6 +144,7 @@
   <script src="js/widgets/visualiser.js"></script>
   <script src="js/widgets/screen.js"></script>
   <script src="js/widgets/slides.js"></script>
+  <script src="js/widgets/board.js"></script>
   <script src="js/widgets/main.js"></script>
   <script src="js/widgets/music.js"></script>
   <script src="js/widgets/noise.js"></script>
@@ -148,6 +153,8 @@
   <script src="js/widgets/scoreboard.js"></script>
   <script src="js/widgets/spinner.js"></script>
   <script src="js/widgets/dates.js"></script>
+  <script src="js/facts-library.js"></script>
+  <script src="js/widgets/facts.js"></script>
   <script src="js/help.js"></script>
   <script src="js/bingo-packs.js"></script>
   <script src="js/widgets/bingo.js"></script>
@@ -155,6 +162,8 @@
   <!-- App (must be last) -->
   <script src="js/app.js"></script>
   <script src="js/timetable.js"></script>
+  <script src="js/timetable-setup.js"></script>
   <script src="js/season.js"></script>
+  <script src="js/teacher-link.js"></script>
 </body>
 </html>

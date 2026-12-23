@@ -166,9 +166,10 @@ CB.registerWidget('slides', {
 setTimeout(async () => {
   try {
     // any stored-file key mentioned anywhere in the saved data is still in use (incl. inside Main screen tabs)
-    const used = new Set(JSON.stringify(CB.store.data).match(/(pdf|audio)-[a-z0-9]+/g) || []);
+    const used = new Set(JSON.stringify(CB.store.data).match(/(pdf|audio|fact)-[a-z0-9-]+/g) || []);
     const keys = await CB.files.keys();
-    keys.forEach(k => { if (!used.has(k)) CB.files.del(k); });
+    // only PDFs, sounds and fact pictures are tidied (class thumbnails "snap:…" are looked after by app.js)
+    keys.forEach(k => { if (/^(pdf|audio|fact)-/.test(k) && !used.has(k)) CB.files.del(k); });
   } catch (e) { /* storage not available */ }
 }, 5000);
 

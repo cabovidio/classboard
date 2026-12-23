@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whiteboard · ClassBoard</title>
+<meta name="description" content="A whiteboard to write and draw on, with graph paper, squares, lines or dots. It is a tab of the 🖥️ Main screen (press its number to switch to it), and can also be added on its own from ➕ More.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ink: #14213d; --soft: #5b6476; --line: #e6e8ee; --bg: #f7f8fb; --brand: #2a5298; --warm: #f59e0b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); line-height: 1.6; }
+  a { color: var(--brand); }
+  header { border-bottom: 1px solid var(--line); background: #fff; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .logo { font-weight: 800; font-size: 19px; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+  header nav a { margin-left: 18px; text-decoration: none; color: var(--soft); font-weight: 600; font-size: 15px; }
+  main { padding: 36px 0 60px; }
+  .crumb { font-size: 14px; color: var(--soft); }
+  h1 { font-size: 38px; margin: 6px 0 8px; display: flex; align-items: center; gap: 14px; }
+  h1 .ic { font-size: 44px; }
+  .what { font-size: 19px; color: var(--soft); margin: 0 0 26px; }
+  .shot { width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,33,61,0.10); margin-bottom: 28px; background: var(--bg); }
+  h2 { font-size: 22px; margin: 30px 0 10px; }
+  ol, ul { padding-left: 22px; } li { margin: 6px 0; }
+  .tips { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 20px; }
+  .tips h2 { margin-top: 4px; }
+  kbd { display: inline-block; padding: 0 6px; border: 1px solid #cbd2e0; border-bottom-width: 2px; border-radius: 5px; background: #f8fafc; font: 600 13px system-ui, sans-serif; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; border-top: 1px solid var(--line); padding-top: 20px; font-weight: 600; }
+  .pager a { text-decoration: none; }
+  .note { color: var(--soft); font-size: 15px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="../"><img src="../favicon.svg" alt="" width="28" height="28">ClassBoard</a>
+  <nav><a href="../#widgets">All widgets</a><a href="../#install">Get it</a><a href="../app/" target="_blank" rel="noopener">Try it</a></nav>
+</div></header>
+<main><div class="wrap">
+  <div class="crumb"><a href="../#widgets">Widgets</a> ›</div>
+  <h1><span class="ic">✏️</span>Whiteboard</h1>
+  <p class="what">A whiteboard to write and draw on, with graph paper, squares, lines or dots. It is a tab of the 🖥️ Main screen (press its number to switch to it), and can also be added on its own from ➕ More.</p>
+  <img class="shot" src="../img/w-board.jpg" alt="The Whiteboard widget">
+  <h2>How to use it</h2><ol><li>Choose a colour and a thickness, then draw with the mouse, a touchscreen or a pen.</li><li><b>✏️ Pen</b>, <b>🖍️ Highlighter</b> (see-through, for marking), <b>📏 Straight line</b> (or hold <kbd>Shift</kbd> while drawing with the pen), <b>🧽 Eraser</b> (rubs out whole lines).</li><li><b>↶ Undo</b> and <b>↷ Redo</b> (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>), <b>🗑️</b> clears the page.</li><li><b>Paper</b>: plain, chalkboard, squares, graph paper (1 mm, 5 mm and 1 cm lines), graph paper with axes (one quadrant or four), lined or dots. Each page keeps its own paper.</li></ol>
+  <h2>More you can do</h2><ul><li><b>▶</b> goes to the next page, or starts a new one; <b>◀</b> goes back. Each class keeps its own pages.</li><li><b>Hold to straighten</b>: draw a line, keep the pen still at the end for half a second, and it turns into a perfectly straight line (keep holding and move to adjust the end). It only happens if what you drew was roughly straight.</li><li><b>📏▾ Measuring tools</b>: a 📏 ruler, a protractor and a 📐 45° set square. Drag to move them, turn them with their ⟳ (they click into 0°, 15°, 30°, 45°…). They measure in the graph paper's centimetres. Draw along the ruler's top edge and the line comes out straight. Move the ruler near a straight line you have drawn and it lines up with it and slides along it; the protractor's centre jumps to the end of a line, and its base lines up with that line. Press the button again to put it away.</li><li><b>💾</b> saves the page as a picture, to print or share (e.g. a graph you drew with the class).</li><li>The drawing is kept as lines, so it stays sharp when you resize the board or go full screen.</li><li>On the chalkboard, the black pen writes in white.</li></ul>
+  
+  <p class="note">In ClassBoard, the <b>?</b> on the widget shows this help too.</p>
+  <div class="pager">
+    <span><a href="screen.html">← 📺 Screen share</a></span>
+    <span><a href="lessonbar.html">🌡️ Lesson bar →</a></span>
+  </div>
+</div></main>
+</body>
+</html>

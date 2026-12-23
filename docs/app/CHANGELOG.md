@@ -1,5 +1,26 @@
 # What's new in ClassBoard
 
+## 1.2.0 (23 December 2026)
+- ✏️ Set up your timetable inside ClassBoard (Timetable → Set up / change): bell times, one week or two, your lessons in a grid (with copy Week A to B), and days that are different. Change it any time; Excel still works.
+- New kinds of day: INSET day, school closed, and the first day of the school year (the timetable starts again after the summer).
+- Whiteboard: measuring tools in one drawer (ruler, protractor with its own icon, and a new 45° set square you can draw along), and hold the pen still at the end of a line to make it perfectly straight.
+- Teacher view is one split window: notes and controls on the left, the lesson plan on the right. Plan times can be 10 (lasts 10 min), +10 (10 min into the lesson) or 10:30, each in its own colour, also on the Lesson bar.
+- Lesson plans can come straight from your Word lesson plan: 📥 From Word, or copy the table rows and paste. Only the timings and activities are taken (the Bulk of lesson row), each part with its time.
+- Lesson plans have a time column (minutes, or a clock time): timed parts show as blue markers on the Lesson bar. ✎ Edit template to make your own starting plan.
+- The ruler lines up with and slides along straight lines you have drawn; the protractor snaps its centre to a line's end and its base to the line.
+- Whiteboard: 📏 ruler and 📐 protractor you can move and turn; lines drawn along the ruler come out straight.
+- Teacher view: 📖 Lesson plan, a big page for each lesson of each class (template with a stretch challenge, copy last lesson's, big window), and Today shows which class is on the board.
+- 🧑‍🏫 Teacher view for two screens (➕ More): ClassBoard full screen on the projector, and on your laptop a window the class never sees, with private notes for each class, today's lessons, key dates, cover reminders, Eyes on me, the Main screen's tabs and remote controls for widgets.
+- New ✏️ Whiteboard, as a tab of the Main screen (and on its own): pens, highlighter, straight lines, eraser, undo, pages, and paper: plain, chalkboard, squares, graph paper, graph paper with axes, lined or dots. 💾 saves a page as a picture.
+- In other browsers (Firefox, Safari), a one-time note says ClassBoard works best in Chrome or Edge.
+- ClassBoard helper for Chrome (helper folder): the clicker's B (Eyes on me) and F5 (full screen) now work while you are inside Google Slides, PowerPoint or a video. Install once with Load unpacked.
+- Timetable: half days (an "Open until" time on the Holidays sheet, now called "Holidays & other no-class days": lessons stop when school closes), the end of the school year (an "End of school year" row on the last day of term), and an "I'm away" sheet for days you're out while school carries on.
+- 📋 Set cover reminders a week (5 school days) before a day you're away, for you only: in the class list, the Timetable panel and a short message when ClassBoard opens. Those lessons show 👤 cover on the class tiles.
+- 📦 Start a new school year: archives the year's classes under the year (e.g. 2026–27) after the last day of term. Importing a timetable now lets you choose which archived classes with the same name to bring back, instead of restoring them all. 🗑 Delete all for a past year.
+- ⋯ 📋 Copy board from another class: the background and widgets from any class, archived ones included.
+- New 💡 Did you know? widget: 12 optical illusions (with 🤔 Why? showing the trick) and 30 science facts beyond the curriculum, each starting with a card on why: how illusions trick the brain's shortcuts, and why our brains struggle with the very big and the very small, by topic, in a shuffled order. Add your own facts and pictures to build your own library.
+- Stored PDFs and sounds are tidied up without touching the class tile pictures.
+
 ## 1.1.0 (21 December 2026)
 - Lesson bar help: the pack-up effect works with every theme, not only Christmas.
 - The online copy has its own green tab icon with a globe and the title "ClassBoard (online)", so it's easy to tell from the downloaded copy.

@@ -2,7 +2,8 @@
    Everything lives on the global `CB` object so it works when opened
    straight from a file (no server or build step needed). */
 window.CB = window.CB || {};
-CB.VERSION = '1.1.0';   // bumped with every release (see CHANGELOG.md)
+CB.VERSION = '1.2.0';   // bumped with every release (see CHANGELOG.md)
+CB.DEV_BUILD = false;   // the private copy (orange tab icon); the public build sets this to false
 
 (function () {
   const KEY = 'classboard:v1';

@@ -43,15 +43,17 @@
          teaching time (start → pack-up), so they sit at the same point in every lesson.
          Click the bar to add one (up to 5); click a marker to remove it. */
       let elapsed = -1;   // share of teaching time gone, for greying out markers already passed
+      let planM = [], planSig = '';   // markers from the timed parts of this lesson's plan (Teacher view)
       function drawMarks() {
         marksEl.innerHTML = state.marks.map((f, i) =>
-          `<div class="lb-mark${elapsed >= f ? ' passed' : ''}" data-i="${i}" style="top:${(f * 100).toFixed(1)}%" title="Marker. Click to remove it"></div>`).join('');
+          `<div class="lb-mark${elapsed >= f ? ' passed' : ''}" data-i="${i}" style="top:${(f * 100).toFixed(1)}%" title="Marker. Click to remove it"></div>`).join('') +
+          planM.map(m => `<div class="lb-mark lb-plan lb-${m.k || 'clock'}${elapsed >= m.f ? ' passed' : ''}" style="top:${(m.f * 100).toFixed(1)}%" title="${m.at} ${m.label.replace(/"/g, '&quot;')} (from your lesson plan)"></div>`).join('');
       }
       let clickTimer = null, downAt = null;
       // the whole bar is also the drag handle, so only a click that didn't move counts
       ctx.el.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; }, true);
       ctx.el.addEventListener('click', e => {
-        if (e.target.closest('button, .widget-resize')) return;
+        if (e.target.closest('button, .widget-resize, .lb-plan')) return;   // plan markers are changed in the Teacher view
         if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
         const mk = e.target.closest('.lb-mark');
         clearTimeout(clickTimer);
@@ -108,7 +110,9 @@
         }
         track.style.boxShadow = red ? '' : trackTint;
         const el2 = !L ? -1 : (() => { const w2 = CB.lesson.where(state, L, n); return w2.phase === 'before' ? 0 : 1 - w2.left; })();
-        if (Math.abs(el2 - elapsed) > 0.001 || marksEl.childElementCount !== state.marks.length) { elapsed = el2; drawMarks(); }
+        planM = L && !test && CB.plans ? CB.plans.marks(CB.store.data.currentId, L, CB.lesson.points(state, L).packAt) : [];
+        const sig = JSON.stringify(planM);
+        if (Math.abs(el2 - elapsed) > 0.001 || sig !== planSig || marksEl.childElementCount !== state.marks.length + planM.length) { elapsed = el2; planSig = sig; drawMarks(); }
 
         CB.lessonPhase = { phase: L ? CB.lesson.where(state, L, n).phase : 'none', at: Date.now(), classId: CB.store.data.currentId };
         // Outside the lesson: the class's next lesson, written along the bar (for planning; gone during the lesson)

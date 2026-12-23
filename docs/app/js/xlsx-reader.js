@@ -37,6 +37,7 @@
     };
   }
 
+  CB.unzip = unzip;   // also used to read Word files (lesson plans in the Teacher view)
   const xml = text => new DOMParser().parseFromString(text, 'application/xml');
   const byTag = (node, tag) => [...node.getElementsByTagNameNS('*', tag)];
 
