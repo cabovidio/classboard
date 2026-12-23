@@ -92,6 +92,19 @@
   footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--soft); font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   @media (max-width: 820px) { .split { grid-template-columns: 1fr; } nav a.hide-s { display: none; } }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .e-pink { background: #fde4f1; color: #b0246c; } .e-blue { background: #dff1fb; color: #0b6b98; } .e-green { background: #e2f6e4; color: #23743a; } .e-amber { background: #fff1d6; color: #95580a; } .e-purple { background: #eee6fd; color: #6234b5; }
+  section.alt { background: linear-gradient(rgba(247,248,251,0.93), rgba(247,248,251,0.93)), #f7f8fb url(img/hero-bg.jpg) center / cover; }
+  section.funky { position: relative; background: #f6f5f8 url(img/hero-bg.jpg) center / cover; }
+  .panel { background: rgba(255,255,255,0.86); backdrop-filter: blur(6px); border-radius: 22px; padding: 32px; box-shadow: 0 10px 40px rgba(20,33,61,0.10); }
+  .split.wide { grid-template-columns: 0.72fr 1.28fr; gap: 28px; max-width: 1320px; }
+  .split.wide2 { grid-template-columns: 1.2fr 0.8fr; }
+  .split img.flat { box-shadow: none; border-radius: 0; filter: drop-shadow(0 10px 30px rgba(20,33,61,0.18)); }
+  .marks { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .marks span { font: 700 13px system-ui, sans-serif; padding: 4px 10px; border-radius: 8px; }
+  .m-len { background: #dcf5e3; color: #1d6b37; } .m-from { background: #efe3fd; color: #6a2fbf; } .m-clock { background: #dceafd; color: #1d55a8; }
+  .split ul.ticks { list-style: none; padding: 0; } .split ul.ticks li { padding-left: 30px; position: relative; margin: 10px 0; } .split ul.ticks li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  @media (max-width: 820px) { .split.wide, .split.wide2 { grid-template-columns: 1fr; } .panel { padding: 22px; } }
 </style>
 </head>
 <body>
@@ -100,9 +113,9 @@
     <a class="logo" href="#"><img src="favicon.svg" alt="" width="30" height="30">ClassBoard</a>
     <nav>
       <a href="#main" class="hide-s">Main screen</a>
+      <a href="#planning" class="hide-s">Two screens</a>
+      <a href="#timetable" class="hide-s">Timetable</a>
       <a href="#widgets" class="hide-s">Widgets</a>
-      <a href="#lessonbar" class="hide-s">Lesson bar</a>
-      <a href="#games" class="hide-s">Games</a>
       <a href="#install">Get it</a>
       <a href="app/" target="_blank" rel="noopener">Try it</a>
     </nav>
@@ -137,26 +150,66 @@
 
 <section id="main">
   <div class="wrap">
-    <h2>Slides, visualiser and iPad: one click apart</h2>
-    <p class="sub">The main screen keeps your slides, your visualiser and your iPad (or any other window) live side by side, on tabs. Switch with one click, or press 1, 2 or 3. Nothing has to load, so the class never waits.</p>
+    <span class="eyebrow e-blue">Main screen</span>
+    <h2>Slides, visualiser, iPad and whiteboard: one key apart</h2>
+    <p class="sub">They all stay live side by side on the main screen, so nothing has to load and the class never waits. Press 1, 2, 3 or 4, click a tab, or switch from your laptop.</p>
     <div class="switcher">
       <div class="sw-tabs">
-        <button data-i="0" class="on">1 · 📽️ Slides</button>
-        <button data-i="1">2 · 📷 Visualiser</button>
-        <button data-i="2">3 · 📺 iPad</button>
+        <button data-i="0" class="on">1 · 📷 Visualiser</button>
+        <button data-i="1">2 · 📺 iPad</button>
+        <button data-i="2">3 · 📽️ Slides</button>
+        <button data-i="3">4 · ✏️ Whiteboard</button>
       </div>
       <div class="sw-view">
-        <img src="img/main-slides.jpg" alt="Main screen showing a slide" class="on" width="1440" height="860">
-        <img src="img/main-visualiser.jpg" alt="Main screen showing a worksheet under the visualiser" width="1440" height="860">
-        <img src="img/main-ipad.jpg" alt="Main screen showing handwritten notes from an iPad" width="1440" height="860">
+        <img src="img/main-visualiser.jpg" alt="Main screen showing a worked example under the visualiser" class="on" width="1440" height="860">
+        <img src="img/main-ipad.jpg" alt="Main screen showing a force diagram drawn on an iPad" width="1440" height="860">
+        <img src="img/main-slides.jpg" alt="Main screen showing a slide" width="1440" height="860">
+        <img src="img/main-whiteboard.jpg" alt="Main screen showing the whiteboard with graph paper, a ruler and a protractor" width="1440" height="860">
       </div>
-      <p class="sw-cap">Google Slides, PowerPoint or PDF · any document camera or webcam · an iPad mirrored with AirServer or UxPlay. A presenter clicker changes slides.</p>
+      <p class="sw-cap">Google Slides, PowerPoint or PDF · any document camera or webcam · an iPad mirrored with AirServer or UxPlay · a whiteboard with graph paper, ruler, protractor and set square. A presenter clicker changes slides.</p>
     </div>
   </div>
 </section>
 
-<section id="widgets" class="alt">
+<section id="planning" class="funky">
+  <div class="wrap split wide">
+    <div class="panel">
+      <span class="eyebrow e-amber">Two screens</span>
+      <h2>The class sees the board. You see your plan.</h2>
+      <p style="color:var(--soft);margin-top:0;font-size:16px">Plug in the projector as a second screen and open the <b>Teacher view</b>. ClassBoard goes full screen on the projector, and your laptop shows what only you need.</p>
+      <ul class="ticks">
+        <li><b>Your lesson plan, big and clear.</b> Paste it straight from your Word plan, or copy last lesson's, so there's no typing twice.</li>
+        <li><b>Timings become markers on the Lesson bar</b>, coloured by how you wrote them:
+          <div class="marks"><span class="m-len">10 · lasts 10 min</span><span class="m-from">+10 · 10 min in</span><span class="m-clock">10:30 · at 10:30</span></div></li>
+        <li><b>Run the board from your laptop:</b> switch slides, visualiser, iPad and whiteboard, or press 👀 Eyes on me.</li>
+        <li><b>Private notes</b>, today's lessons and a reminder to set cover before a day you're away.</li>
+      </ul>
+    </div>
+    <img class="flat" src="img/two-screens.webp" width="1500" height="990" alt="The projector showing a slide and the lesson bar, and the laptop showing the Teacher view with the lesson plan, private notes, cover reminder and today's lessons">
+  </div>
+</section>
+
+<section id="timetable" class="alt">
+  <div class="wrap split wide2">
+    <img src="img/timetable-setup.jpg" width="1500" height="833" alt="Setting up the timetable in ClassBoard: a grid of lessons for Monday to Friday">
+    <div>
+      <span class="eyebrow e-green">Timetable</span>
+      <h2>It knows your timetable</h2>
+      <p style="color:var(--soft);margin-top:0">Set up your week once and ClassBoard does the rest: when the bell goes, the right class is already on the screen.</p>
+      <ul class="ticks">
+        <li><b>Set it up in a few screens</b>: bell times, Week A and B, your lessons in a grid. Or import it from Excel.</li>
+        <li><b>Holidays, INSET days, half days and school closures</b> are skipped automatically.</li>
+        <li><b>Away on a course?</b> A reminder to set cover appears a week before.</li>
+        <li><b>📅 Key dates</b> for each class count down in lessons left, not just days.</li>
+        <li><b>A fresh start in the summer</b>: last year's classes are archived, ready to bring back.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="widgets">
   <div class="wrap">
+    <span class="eyebrow e-pink">Widgets</span>
     <h2>Everything on one screen</h2>
     <p class="sub">Each class gets its own board with its own background and tools. Switch class with one click, or let your timetable do it for you. Click any widget to see how it works.</p>
 <!-- widgets:start -->
@@ -195,15 +248,16 @@
 <!-- widgets:end -->
     <h3 class="wgroup">And behind it all</h3>
     <div class="grid">
-      <div class="card"><div class="ic">🗓️</div><h3>Timetable</h3><p>Import your timetable from Excel (Week A/B, holidays, INSET days). ClassBoard opens the right class each lesson.</p></div>
+      <div class="card"><div class="ic">🧑‍🏫</div><h3>Teacher view</h3><p>Your lesson plan and private notes on the laptop while the projector shows the board.</p></div>
       <div class="card"><div class="ic">❓</div><h3>Help built in</h3><p>Every widget has a ? that explains what it does and how to use it, the same as these pages.</p></div>
     </div>
   </div>
 </section>
 
-<section id="lessonbar">
+<section id="lessonbar" class="alt">
   <div class="wrap split">
     <div>
+      <span class="eyebrow e-purple">Lesson bar</span>
       <h2>Know when to pack up, without watching the clock</h2>
       <p class="sub" style="margin-bottom:16px">The lesson bar sits quietly at the side of the board.</p>
       <ul>
@@ -211,7 +265,7 @@
         <li><b>Warms to amber and orange</b> in the last ten minutes: time to start the plenary.</li>
         <li><b>Turns red at pack-up time</b>, so pupils are ready when the bell goes.</li>
         <li><b>Between lessons</b> it shows when you next teach this class.</li>
-        <li><b>Markers</b>: click the bar to mark a point, like "starter done by here". Once the lesson passes it, it fades.</li>
+        <li><b>Markers</b> come from the timings in your lesson plan, or click the bar to add one ("starter done by here"). Once the lesson passes a marker, it fades.</li>
         <li>Lets pupils out a few minutes early when they go straight to another lesson, at the bell before a break.</li>
       </ul>
     </div>
@@ -224,10 +278,11 @@
   </div>
 </section>
 
-<section class="alt" id="games">
+<section id="games">
   <div class="wrap split">
     <img src="img/games.jpg" alt="Bingo board with numbers called and a topic spinner landing on Maths" width="1440" height="860">
     <div>
+      <span class="eyebrow e-pink">Games</span>
       <h2>Games for the end of term</h2>
       <ul>
         <li><b>🎱 Bingo</b> with numbers, maths questions (7 × 8 → 56) or science keywords (definition → word).</li>
@@ -241,8 +296,9 @@
   </div>
 </section>
 
-<section id="install">
+<section id="install" class="alt">
   <div class="wrap">
+    <span class="eyebrow e-amber">Free</span>
     <h2>Get ClassBoard</h2>
     <p class="sub">No account, no installer, no internet needed in the classroom.</p>
     <div class="steps">
@@ -268,7 +324,7 @@
   </div>
 </section>
 
-<section class="alt" id="news">
+<section id="news">
   <div class="wrap news">
     <h2>What's new</h2>
     <h3>1.2.0 · 23 December 2026</h3>
