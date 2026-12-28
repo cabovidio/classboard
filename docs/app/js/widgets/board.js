@@ -218,6 +218,7 @@
             <button class="wb-tool" data-t="hl" title="Highlighter">🖍️</button>
             <button class="wb-tool" data-t="line" title="Straight line (or hold Shift with the pen)">⟋</button>
             <button class="wb-tool" data-t="erase" title="Eraser: rubs out whole lines">🧽</button>
+            <button class="wb-tool" data-t="pan" title="Move around when zoomed in (or drag with two fingers, or scroll)">✋</button>
           </span>
           <span class="wb-group wb-measure">
             <button data-a="measure" title="Measuring tools: ruler, protractor, set square">📏<small>▾</small></button>
@@ -226,6 +227,9 @@
               <button data-a="prot" title="Protractor: drag to move, ⟳ to turn">${PROT_ICON} Protractor</button>
               <button data-a="square" title="Set square (45°): drag to move, ⟳ to turn; draw along any edge for a straight line">📐 Set square</button>
             </span>
+          </span>
+          <span class="wb-group wb-zoom">
+            <button data-a="zout" title="Zoom out (Ctrl + scroll)">−</button><button data-a="z1" class="wb-zl" title="Whole board">100%</button><button data-a="zin" title="Zoom in (Ctrl + scroll, or pinch)">+</button>
           </span>
           <span class="wb-group">
             <button data-a="undo" title="Undo (Ctrl+Z)">↶</button><button data-a="redo" title="Redo (Ctrl+Y)">↷</button>
@@ -243,20 +247,40 @@
       const $ = s => body.querySelector(s);
       const wrap = $('.wb-wrap'), cvP = $('.wb-paper'), cvI = $('.wb-ink');
       const gP = cvP.getContext('2d'), gI = cvI.getContext('2d');
-      let s = 1, cw = 0, ch = 0, dpr = 1;
+      let s = 1, s0 = 1, cw = 0, ch = 0, dpr = 1;
+      /* Zoom: z = 1 shows the whole board; ox, oy = the board point at the top left (board units).
+         Ctrl + scroll or pinch to zoom where you point; scroll, two fingers or ✋ to move around. */
+      let z = 1, ox = 0, oy = 0;
+      const boardH = () => (s0 ? ch / s0 : 0);
+      function clampView() {
+        ox = Math.max(0, Math.min(W - W / z, ox)); oy = Math.max(0, Math.min(boardH() - boardH() / z, oy));
+      }
+      function zoomTo(nz, px, py) {   // px, py: a point on the screen (CSS px inside the board) that stays put
+        nz = Math.max(1, Math.min(5, nz));
+        if (px == null) { px = cw / 2; py = ch / 2; }
+        const bx = ox + px / s, by = oy + py / s;
+        z = nz; s = s0 * z; ox = bx - px / s; oy = by - py / s; clampView();
+        paintPaper(); paintInk(); ui();
+      }
       const cur = () => pages[page];
 
       function size() {
         const r = wrap.getBoundingClientRect();
         if (!r.width || !r.height) return false;
         dpr = window.devicePixelRatio || 1;
-        cw = r.width; ch = r.height; s = cw / W;
+        cw = r.width; ch = r.height; s0 = cw / W; s = s0 * z; clampView();
         [cvP, cvI].forEach(c => { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; });
         return true;
       }
-      function paintPaper() { gP.setTransform(dpr, 0, 0, dpr, 0, 0); drawPaper(gP, cur().paper, s, cw, ch); }
+      function paintPaper() {
+        gP.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gP.fillStyle = (PAPERS[cur().paper] || PAPERS.plain).bg; gP.fillRect(0, 0, cw, ch);
+        gP.translate(-ox * s, -oy * s);
+        drawPaper(gP, cur().paper, s, W * s, boardH() * s);
+      }
       function paintInk(extra) {
         gI.setTransform(dpr, 0, 0, dpr, 0, 0); gI.clearRect(0, 0, cw, ch);
+        gI.translate(-ox * s, -oy * s);
         const dark = !!(PAPERS[cur().paper] || {}).dark;
         cur().strokes.forEach(st => drawStroke(gI, st, s, dark));
         if (extra) drawStroke(gI, extra, s, dark);
@@ -273,7 +297,9 @@
         $('.wb-paper-sel').value = cur().paper;
         $('.wb-pn').textContent = `${page + 1} / ${pages.length}`;
         $('[data-a=undo]').disabled = !undo.length; $('[data-a=redo]').disabled = !redo.length;
-        wrap.style.cursor = state.tool === 'erase' ? 'cell' : 'crosshair';
+        wrap.style.cursor = state.tool === 'erase' ? 'cell' : state.tool === 'pan' ? 'grab' : 'crosshair';
+        $('.wb-zl').textContent = Math.round(z * 100) + '%';
+        $('[data-a=zout]').disabled = z <= 1;
         body.classList.toggle('wb-dark', !!(PAPERS[cur().paper] || {}).dark);
         $('.wb-bar').classList.toggle('wb-min', !!state.barMin);
         $('.wb-hide').textContent = state.barMin ? '✏️ ▴' : '▾';
@@ -385,7 +411,46 @@
         const u = Math.max(0, Math.min(1, ((lx - E.a[0]) * dx + (ly - E.a[1]) * dy) / (dx * dx + dy * dy)));
         return toBoard(E.T, E.a[0] + u * dx + E.n[0] * w / 2, E.a[1] + u * dy + E.n[1] * w / 2);
       };
-      const pos = e => { const r = cvI.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / s * 10) / 10, Math.round((e.clientY - r.top) / s * 10) / 10]; };
+      const pos = e => { const r = cvI.getBoundingClientRect(); return [Math.round((ox + (e.clientX - r.left) / s) * 10) / 10, Math.round((oy + (e.clientY - r.top) / s) * 10) / 10]; };
+      // two fingers: pinch to zoom and move; the ✋ tool (or the middle mouse button): move around
+      const touches = new Map(); let pinch = null, panning = null;
+      cvI.addEventListener('pointerdown', e => {
+        touches.set(e.pointerId, [e.clientX, e.clientY]);
+        if (touches.size === 2) {
+          drawing = null; toolDrag = null; erasing = false; paintInk();
+          const [a, b] = [...touches.values()], r = cvI.getBoundingClientRect();
+          pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z, mx: (a[0] + b[0]) / 2 - r.left, my: (a[1] + b[1]) / 2 - r.top, ox, oy };
+          e.stopImmediatePropagation(); return;
+        }
+        if (e.button === 1 || (state.tool === 'pan' && e.button === 0)) {
+          e.preventDefault(); cvI.setPointerCapture(e.pointerId);
+          panning = { x: e.clientX, y: e.clientY, ox, oy }; e.stopImmediatePropagation();
+        }
+      }, true);
+      cvI.addEventListener('pointermove', e => {
+        if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pinch && touches.size === 2) {
+          const [a, b] = [...touches.values()], r = cvI.getBoundingClientRect();
+          const mx = (a[0] + b[0]) / 2 - r.left, my = (a[1] + b[1]) / 2 - r.top;
+          const nz = Math.max(1, Math.min(5, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d));
+          const bx = pinch.ox + pinch.mx / (s0 * pinch.z), by = pinch.oy + pinch.my / (s0 * pinch.z);
+          z = nz; s = s0 * z; ox = bx - mx / s; oy = by - my / s; clampView(); paintPaper(); paintInk(); ui();
+          e.stopImmediatePropagation(); return;
+        }
+        if (panning) {
+          ox = panning.ox - (e.clientX - panning.x) / s; oy = panning.oy - (e.clientY - panning.y) / s; clampView();
+          paintPaper(); paintInk(); e.stopImmediatePropagation();
+        }
+      }, true);
+      const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; if (panning) { panning = null; e.stopImmediatePropagation(); } };
+      cvI.addEventListener('pointerup', lift, true);
+      cvI.addEventListener('pointercancel', lift, true);
+      cvI.addEventListener('wheel', e => {
+        e.preventDefault();
+        const r = cvI.getBoundingClientRect();
+        if (e.ctrlKey || e.metaKey) zoomTo(z * Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+        else if (z > 1) { ox += (e.shiftKey ? e.deltaY : e.deltaX) / s; oy += (e.shiftKey ? 0 : e.deltaY) / s; clampView(); paintPaper(); paintInk(); }
+      }, { passive: false });
       cvI.addEventListener('pointerdown', e => {
         if (e.button > 0) return;
         e.preventDefault(); cvI.setPointerCapture(e.pointerId);
@@ -481,8 +546,8 @@
 
       body.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.c) { state.colour = b.dataset.c; if (state.tool === 'erase') state.tool = 'pen'; ctx.save(); ui(); return; }
-        if (b.dataset.s) { state.size = b.dataset.s; if (state.tool === 'erase') state.tool = 'pen'; ctx.save(); ui(); return; }
+        if (b.dataset.c) { state.colour = b.dataset.c; if (state.tool === 'erase' || state.tool === 'pan') state.tool = 'pen'; ctx.save(); ui(); return; }
+        if (b.dataset.s) { state.size = b.dataset.s; if (state.tool === 'erase' || state.tool === 'pan') state.tool = 'pen'; ctx.save(); ui(); return; }
         if (b.dataset.t) { state.tool = b.dataset.t; ctx.save(); ui(); return; }
         const a = b.dataset.a;
         if (a === 'undo') step(undo, redo);
@@ -498,9 +563,12 @@
         }
         if (a === 'save') savePicture();
         if (a === 'hide') { state.barMin = !state.barMin; ctx.save(); ui(); }
+        if (a === 'zin') zoomTo(z * 1.4);
+        if (a === 'zout') zoomTo(z / 1.4);
+        if (a === 'z1') zoomTo(1);
         if (a === 'measure') { const d = $('.wb-drawer'); d.hidden = !d.hidden; return; }
         if (a === 'ruler' || a === 'prot' || a === 'square') {
-          const k = a, H = ch / s;
+          const k = a, H = boardH();
           if (!state[k]) state[k] = k === 'ruler' ? { x: W / 2 - RL / 2, y: H / 2 - RW / 2, a: 0 } : k === 'prot' ? { x: W / 2, y: Math.min(H - 80, H / 2 + PR / 2), a: 0 } : { x: W / 2 - SQ / 2, y: Math.max(SQ + 20, Math.min(H - 110, H / 2 + SQ / 2)), a: 0 };
           state[k].on = !state[k].on;
           if (state[k].on) {   // bring it back into view if it was left off the edge
@@ -514,7 +582,7 @@
 
       function savePicture() {
         const out = document.createElement('canvas');
-        const k = Math.max(1, 1600 / cw);   // at least 1600 pixels across
+        const k = Math.max(1, 1600 / cw), s = s0;   // the whole board, at least 1600 pixels across
         out.width = Math.round(cw * k); out.height = Math.round(ch * k);
         const g = out.getContext('2d');
         drawPaper(g, cur().paper, s * k, out.width, out.height);

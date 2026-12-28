@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subject packs for ClassBoard</title>
+<meta name="description" content="Ready-made cards, starters and bingo keywords to add to ClassBoard. The first is Science: AQA, Years 7 to 11.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<style>
+  .hero { background: var(--lemon); padding: 64px 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; margin-top: 72px; } .row:has(> img:first-child) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+  .row img { width: 100%; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 40px; margin: 32px 0 0; } dl div { display: flex; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line); } dt { font-size: 28px; font-weight: 650; min-width: 1.7em; } dd { margin: 0; line-height: 1.4; }
+  .how { background: var(--sky); } .how .steps p { color: #2b3a5a; }
+  @media (max-width: 860px) { .row, .row:has(> img:first-child) { grid-template-columns: 1fr; gap: 22px; } .row img { order: 1; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../favicon.svg" alt="" width="30" height="30">ClassBoard</a>
+  <nav><a class="s" href="../#lesson">In a lesson</a><a href="./" aria-current="page">Subject packs</a><a class="s" href="../#tools">All the tools</a><a class="s" href="../news.html">What's new</a><a class="btn" href="../#get">Get it</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>Subject packs</h1>
+  <p class="lead">Content for the subjects you teach, kept apart from ClassBoard. Add a pack when you want it and remove it when you don't.</p>
+  <p>Every ClassBoard already has cards on how to revise, bingo with numbers, maths or your own keywords, and room for your own facts and pictures.</p>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Science: AQA, Years 7 to 11</h2>
+  <p class="lead">For the start of a lesson, the last five minutes, and the days before a test.</p>
+  <div class="btns"><a class="btn" href="science.json" download="ClassBoard Science pack.json">Download the Science pack</a><a class="btn plain" href="#how">How to add it</a></div>
+  <dl>
+    <div><dt>13</dt><dd>optical illusions, with the trick shown</dd></div>
+    <div><dt>41</dt><dd>famous theories: 21 that work, 20 that were replaced</dd></div>
+    <div><dt>15</dt><dd>true stories of stubborn, lucky and unlucky scientists</dd></div>
+    <div><dt>12</dt><dd>science exam skills</dd></div>
+    <div><dt>41</dt><dd>amazing facts: Earth, space, the body, physics, chemistry, biology</dd></div>
+    <div><dt>4</dt><dd>FIFA starters, for Physics or Combined, Higher or Foundation</dd></div>
+    <div><dt>9</dt><dd>keyword lists for bingo, with printable cards</dd></div>
+  </dl>
+  <div class="row"><div><h3>How science changes its mind</h3><p>What convinced people, where the theory stops working, and what replaced it. A first card shows how theories are tested: never proved, only not wrong this time.</p></div><img class="shot" src="../img/p-theory.jpg" width="960" height="690" loading="lazy" alt="Card: the periodic table, with the gaps Mendeleev left filled in by gallium and germanium"></div>
+  <div class="row"><img class="shot" src="../img/p-exam.jpg" width="960" height="690" loading="lazy" alt="Card: Compare means both, with the answer shown"><div><h3>The marks they lose on the paper</h3><p>Compare, variables, accurate or precise, lines of best fit, significant figures, FIFA and more. Each card asks first, then shows the answer.</p></div></div>
+  <div class="row"><div><h3>Starters with answers</h3><p>Show the questions, then the answers one at a time. The first set is FIFA: why each step earns a mark, in four versions.</p></div><img class="shot" src="../img/w-dints.jpg" width="1350" height="780" loading="lazy" alt="A starter with four questions on FIFA for Physics Foundation"></div>
+  <div class="row"><img class="shot" src="../img/p-bingo.jpg" width="1350" height="780" loading="lazy" alt="Keyword bingo showing the definition of an insulator"><div><h3>Keyword bingo</h3><p>The screen shows a definition and pupils cross off the word. One list each for Years 7, 8 and 9, and biology, chemistry and physics for Years 10 and 11.</p></div></div>
+  <p class="small" style="margin-top:56px">Made by a teacher. Not made or approved by AQA.</p>
+</div></section>
+
+<section class="how" id="how"><div class="wrap">
+  <h2>How to add a pack</h2>
+  <ol class="steps">
+    <li><h3>Open Subject packs</h3><p>In ClassBoard, press More, then Subject packs.</p></li>
+    <li><h3>Add the pack</h3><p>Press See the packs online, then Add. If your school blocks it, download the pack here and press Add a pack from a file.</p></li>
+    <li><h3>Use it</h3><p>The cards appear in Did you know?, the starters in Premade DINTs and the keywords in Bingo.</p></li>
+  </ol>
+  <p>You add a pack once. It stays when you update ClassBoard, works without internet and goes into your backups.</p>
+</div></section>
+
+<footer><div class="wrap"><span>ClassBoard is made by a teacher, for teachers.</span><span><a href="../news.html">What's new</a> &nbsp; <a href="https://docs.google.com/forms/d/e/1FAIpQLSc3jT_COQ3RF8gRiDZdHn88Du5LyYAmtXlc_G4Oa8CCEqP9aw/viewform" target="_blank" rel="noopener">Feedback or ideas</a> &nbsp; <a href="https://github.com/cabovidio/classboard">GitHub</a></span></div></footer>
+</body>
+</html>

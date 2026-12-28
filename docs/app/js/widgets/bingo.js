@@ -94,7 +94,7 @@
   }
   function wordList(state) {
     if (state.pack === 'custom') return parseCustom(state.custom);
-    const p = (CB.bingoPacks || []).find(x => x.id === state.pack) || (CB.bingoPacks || [])[0];
+    const p = CB.packs.keywords().find(x => x.id === state.pack);
     return p ? p.words : [];
   }
   // one per line: "keyword = definition" (also accepts : – - or a tab between them)
@@ -109,7 +109,7 @@
     if (state.mode === 'maths') return 'Maths bingo: ' + (state.maths === 'tables' ? 'times tables ' + (state.tables || '') : MATHS[state.maths]);
     if (state.mode === 'words') {
       if (state.pack === 'custom') return 'Keyword bingo';
-      const p = (CB.bingoPacks || []).find(x => x.id === state.pack);
+      const p = CB.packs.keywords().find(x => x.id === state.pack);
       return p ? p.name : 'Keyword bingo';
     }
     return `Bingo 1–${state.max}`;
@@ -183,7 +183,7 @@
     w.document.open(); w.document.write(html); w.document.close();
   }
 
-  CB.registerWidget('bingo', {
+  CB.registerWidget('bingo', CB.packs.widget({
     label: 'Bingo', icon: '🎱', group: 'games', size: { w: 0.5, h: 0.5 }, minSize: { w: 300, h: 220 },
     preview(state) { const c = state.called || []; return { text: c.length ? 'Last: ' + c[c.length - 1] : '' }; },
     mount(body, state, ctx) {
@@ -191,7 +191,7 @@
       if (!state.max) state.max = 90;
       if (!state.maths) state.maths = 'tables';
       if (!state.tables) state.tables = '2-12';
-      if (!state.pack) state.pack = (CB.bingoPacks && CB.bingoPacks[0] && CB.bingoPacks[0].id) || 'custom';
+      if (!state.pack) state.pack = (CB.packs.keywords()[0] || {}).id || 'custom';
       if (state.custom == null) state.custom = '';
       if (!Array.isArray(state.called)) state.called = [];
       state.called = state.called.map(String);   // older games kept numbers
@@ -265,7 +265,7 @@
       function rebuild() {
         items = itemsFor(state);
         byAnswer = new Map(items.map(x => [x.a, x]));
-        state.called = state.called.filter(a => byAnswer.has(a));
+        if (items.length) state.called = state.called.filter(a => byAnswer.has(a));   // no items: the keyword pack isn't added; keep the game
         const n = items.length, words = state.mode === 'words';
         const cols = words ? (n <= 16 ? 4 : n <= 30 ? 5 : 6) : n <= 20 ? 5 : n <= 100 ? 10 : Math.ceil(Math.sqrt(n * 1.6));
         board.style.setProperty('--cols', cols);
@@ -279,14 +279,14 @@
       function render(pop) {
         const c = state.called, last = c[c.length - 1];
         const quiz = state.mode !== 'numbers';
-        if (last == null) num.textContent = quiz ? 'Click to start' : '?';
+        if (last == null) num.textContent = !items.length ? '📚 Add a subject pack' : quiz ? 'Click to start' : '?';
         else num.textContent = quiz ? (state.q || '') : last;
         ball.classList.toggle('empty', last == null);
         reveal.hidden = !quiz || last == null;
         reveal.textContent = state.shown ? (state.mode === 'maths' ? '= ' + last : last) : 'Show answer';
         reveal.classList.toggle('shown', !!state.shown);
         callEl.textContent = !quiz && state.calls && last != null && CALLS[last] ? CALLS[last] : '';
-        count.textContent = c.length >= items.length ? `All ${items.length} called!` : `${c.length} of ${items.length} called`;
+        count.textContent = !items.length ? 'These keywords are in a subject pack' : c.length >= items.length ? `All ${items.length} called!` : `${c.length} of ${items.length} called`;
         const before = quiz ? c.slice(-6, -1) : c.slice(-6, -1);
         recent.innerHTML = before.reverse().map(x => `<span>${esc(x)}</span>`).join('');
         const set = new Set(c);
@@ -359,6 +359,7 @@
 
       function draw() {
         if (rolling || !panel.hidden) return;
+        if (!items.length) { CB.packs.open(); return; }
         const set = new Set(state.called);
         const left = items.filter(x => !set.has(x.a));
         if (!left.length) { CB.toast('Everything has been called. ↺ New game to start again.'); return; }
@@ -431,8 +432,9 @@
 
       /* ---------- Settings panel ---------- */
       const packSel = $('.bg-pack');
-      packSel.innerHTML = (CB.bingoPacks || []).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('') +
-        '<option value="custom">✎ My own list…</option>';
+      packSel.innerHTML = CB.packs.keywords().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') +
+        '<option value="custom">✎ My own list…</option>' + (CB.packs.keywords().length ? '' : '<option value="+packs">📚 Add a subject pack…</option>');
+      packSel.addEventListener('change', () => { if (packSel.value === '+packs') { packSel.value = 'custom'; CB.packs.open(); } });
       voiceName = state.voice || '';
       function fillVoices() {
         const v = voices(), sel = $('.bg-voice'), note = $('.bg-vnote');
@@ -455,7 +457,7 @@
         $('.bg-tbl').hidden = $('.bg-maths').value !== 'tables';
         const custom = packSel.value === 'custom';
         $('.bg-own').hidden = !custom;
-        const p = (CB.bingoPacks || []).find(x => x.id === packSel.value);
+        const p = CB.packs.keywords().find(x => x.id === packSel.value);
         $('.bg-packinfo').textContent = custom ? '' : p ? `${p.words.length} keywords · ${p.info}` : '';
         $('.bg-callsl').hidden = mode !== 'numbers';
         $('.bg-arevl').hidden = mode === 'numbers';
@@ -467,7 +469,7 @@
         $('.bg-max').value = state.max;
         $('.bg-maths').value = state.maths;
         $('.bg-tables').value = state.tables;
-        packSel.value = state.pack;
+        packSel.value = state.pack; if (!packSel.value) packSel.value = 'custom';   // its pack isn't added now
         $('.bg-custom').value = state.custom;
         $('.bg-say').checked = !!state.say;
         fillVoices();
@@ -510,5 +512,5 @@
 
       rebuild(); render();
     }
-  });
+  }));
 })();

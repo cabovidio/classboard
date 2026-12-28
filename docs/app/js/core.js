@@ -2,7 +2,8 @@
    Everything lives on the global `CB` object so it works when opened
    straight from a file (no server or build step needed). */
 window.CB = window.CB || {};
-CB.VERSION = '1.2.0';   // bumped with every release (see CHANGELOG.md)
+CB.VERSION = '1.3.0';   // bumped with every release (see CHANGELOG.md)
+CB.FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSc3jT_COQ3RF8gRiDZdHn88Du5LyYAmtXlc_G4Oa8CCEqP9aw/viewform';   // ⋯ → Feedback or ideas (also linked from site/)
 CB.DEV_BUILD = false;   // the private copy (orange tab icon); the public build sets this to false
 
 (function () {
@@ -27,13 +28,12 @@ CB.DEV_BUILD = false;   // the private copy (orange tab icon); the public build 
     const w = (type, x, y, ww, h, state) => ({ id: uid(), type, x, y, w: ww, h, z: s.widgets.length + 1, state: state || {} });
     s.widgets = [
       w('lessonbar', 0.006, 0.04, 0.024, 0.86),
-      w('note', 0.05, 0.05, 0.42, 0.5, {
+      w('note', 0.05, 0.05, 0.62, 0.5, {
         text: 'Welcome to ClassBoard!\nPress ? on any widget for help\nDrag widgets by the top bar, resize from the corner\n➕ More adds tools and games, 🎨 changes the background\nPress C to see your classes (rename this one there)',
         title: true, list: 'bullets', color: 'yellow', size: 24, titleScale: 1.4
       }),
       w('clock', 0.74, 0.05, 0.22, 0.26),
-      w('timer', 0.74, 0.36, 0.22, 0.26, { duration: 300 }),
-      w('traffic', 0.53, 0.05, 0.16, 0.5)
+      w('timer', 0.74, 0.36, 0.22, 0.26, { duration: 300 })
     ];
     return s;
   }
@@ -88,6 +88,7 @@ CB.DEV_BUILD = false;   // the private copy (orange tab icon); the public build 
       const src = data.screens[id]; if (!src) return null;
       const copy = JSON.parse(JSON.stringify(src));
       copy.id = uid(); copy.name = name;
+      delete copy.factsSeen;   // a new class hasn't seen any Did you know? cards yet
       copy.widgets.forEach(w => { w.id = uid(); });
       data.screens[copy.id] = copy;
       data.order.splice(data.order.indexOf(id) + 1, 0, copy.id);

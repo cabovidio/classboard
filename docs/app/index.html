@@ -41,12 +41,26 @@
     <button data-act="import">⬆️ Import backup</button>
     <hr>
     <button data-help="basics">❓ Help and shortcuts</button>
+    <button data-act="feedback" title="Opens a short form in a new tab (needs internet)">💬 Feedback or ideas</button>
     <div class="pop-hint cb-version" id="cbVersion"></div>
   </div>
 
   <div id="moreMenu" class="popover" hidden>
-    <div class="pop-title">Add to the screen <button class="help-q" data-help="more" title="Help">?</button></div>
+    <div class="pop-title"><span id="moreTitle">Add to the screen</span> <button class="help-q" data-help="more" title="Help">?</button></div>
+    <div class="more-hint">Click a tool to put it on the toolbar or take it off. The numbers are the order.</div>
+    <div class="more-grid" id="moreActions"></div>
     <div class="more-grid" id="moreGrid"></div>
+    <div class="more-head">📚 Cards and starters</div>
+    <div class="more-grid" id="moreCards"></div>
+    <details id="moreFold">
+      <summary>Music, signals and games</summary>
+      <div class="more-grid" id="moreQuiet"></div>
+      <div class="more-head">🎲 Games</div>
+      <div class="more-grid" id="moreGames"></div>
+    </details>
+    <button id="packsBtn">📚 Subject packs…</button>
+    <button id="pinBtn">📌 Choose your toolbar…</button>
+    <button id="pinReset">↺ Back to the usual toolbar</button>
     <hr>
     <button id="bgBtn">🎨 Background &amp; themes…</button>
  <button id="autoFullBtn" title="Cover the whole monitor (no tabs or address bar) on your first click after opening ClassBoard. F switches full screen off and on."><span class="ic">⛶</span> <span>Full screen on first click: on</span></button>
@@ -153,10 +167,11 @@
   <script src="js/widgets/scoreboard.js"></script>
   <script src="js/widgets/spinner.js"></script>
   <script src="js/widgets/dates.js"></script>
-  <script src="js/facts-library.js"></script>
+  <script src="js/packs.js"></script>
+  <script src="js/revise-library.js"></script>
   <script src="js/widgets/facts.js"></script>
+  <script src="js/widgets/dints.js"></script>
   <script src="js/help.js"></script>
-  <script src="js/bingo-packs.js"></script>
   <script src="js/widgets/bingo.js"></script>
   <script src="js/widgets/sticker.js"></script>
   <!-- App (must be last) -->

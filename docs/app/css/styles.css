@@ -477,6 +477,8 @@ button { cursor: pointer; }
 .nv-empty { color: #9ca3af; }
 .note-tools button.on { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
 .note-tools { flex-wrap: wrap; }
+.note-pair { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; }
+.note-lbl { font-size: 13px; color: #1f2937; padding: 0 2px; }
 /* the note's buttons float over the bottom edge, so the text can use the whole note */
 .widget-note .widget-body { position: relative; }
 .widget-note .note-tools {
@@ -830,6 +832,24 @@ button.pop-row { border: 0; background: transparent; width: 100%; justify-conten
 .bg-max { width: 58px; padding: 2px 4px; border: 1px solid #d1d5db; border-radius: 6px; }
 
 /* Games section in ➕ More */
+/* ➕ More: folded tools, and 📌 choosing the toolbar */
+.more-grid[hidden], .more-head[hidden], .more-grid:empty { display: none; }
+#moreMenu { max-height: calc(100vh - 110px); overflow-y: auto; }
+#moreFold summary { padding: 8px 10px; border-radius: 8px; cursor: pointer; color: #4b5563; }
+#moreFold summary:hover { background: #f3f4f6; }
+.more-hint, #pinReset { display: none; }
+.more-hint { font-size: 13px; color: #4b5563; padding: 0 6px 8px; max-width: 300px; }
+.choosing .more-hint, .choosing #pinReset { display: block; }
+.choosing #pinBtn { background: #1d4ed8; color: #fff; font-weight: 700; text-align: center; position: sticky; bottom: 0; }
+.choosing #pinBtn ~ hr, .choosing #pinReset ~ button { display: none; }
+.choosing .more-item { position: relative; border: 2px dashed #d1d5db; }
+.choosing .more-item.pinned { border: 2px solid #1d4ed8; background: #eff6ff; }
+.more-pin { position: absolute; top: 3px; right: 3px; min-width: 18px; height: 18px; border-radius: 9px; background: #1d4ed8; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; }
+#toolbar.tight > * { flex: none; }
+#toolbar.tight #widgetButtons { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }   /* More stays in reach */
+#toolbar.tight #widgetButtons .tb-btn { flex: none; min-width: 42px; padding: 6px; }
+#toolbar.tight #widgetButtons .tb-btn span:not(.ic):not(.tb-dots):not(.tb-add) { display: none; }
+#toolbar.tight #widgetButtons .tb-btn .ic { font-size: 22px; }
 .more-head { font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 6px 2px; }
 
 /* Bingo: maths and keyword games */
@@ -1042,6 +1062,7 @@ button.pop-row { border: 0; background: transparent; width: 100%; justify-conten
 .fx-pic { flex: 1 1 55%; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .fx-pic svg, .fx-pic img { max-width: 100%; max-height: 100%; width: auto; height: 100%; border-radius: 10px; object-fit: contain; }
 .fx-pic svg { box-shadow: 0 1px 6px rgba(0,0,0,0.12); }
+.fx-pic img.fx-drawing { box-shadow: 0 1px 6px rgba(0,0,0,0.12); }
 .fx-emoji { font-size: min(36cqh, 30cqw); line-height: 1; }
 .fx-text { flex: 0 1 auto; overflow: auto; }
 .fx-title { margin: 0 0 4px; font-size: clamp(16px, 4.4cqh, 30px); line-height: 1.2; }
@@ -1087,6 +1108,44 @@ button.pop-row { border: 0; background: transparent; width: 100%; justify-conten
   .fx-open .fx-fact { font-size: clamp(13px, 3.6cqh, 22px); }
   .fx-open .fx-why { font-size: clamp(13px, 3.6cqh, 22px); }
 }
+
+/* theory cards: more to read, so the text sets its own size (fit() in facts.js) and the parts are labelled */
+.widget-facts .fx-count { border: 0; background: none; padding: 2px 8px; border-radius: 999px; font: inherit; color: inherit; cursor: pointer; }
+.widget-facts .fx-count:hover { background: #f3f4f6; }
+.widget-facts .fx-title small { display: block; margin-top: 2px; font-size: 0.62em; font-weight: 600; color: #6b7280; }
+.widget-facts .fx-theory .fx-text { align-self: center; width: 100%; max-height: 100%; }
+.widget-facts .fx-theory .fx-title { font-size: 1.25em; }
+.widget-facts .fx-theory .fx-fact, .widget-facts .fx-theory .fx-why { font-size: 1em; line-height: 1.32; }
+.widget-facts .fx-theory:not(.fx-open) .fx-pic { flex: 1 1 30%; }
+.widget-facts .fx-theory:not(.fx-open) .fx-text { flex: 1 1 70%; }
+.widget-facts .fx-theory.fx-open:not(.fx-drawn) .fx-pic { display: none; }
+.widget-facts .fx-theory.fx-drawn .fx-pic { flex: 1 1 45%; }
+.widget-facts .fx-theory.fx-drawn .fx-text { flex: 1 1 55%; }
+.widget-facts .fx-theory.fx-open:not(.fx-drawn) .fx-text { flex: 1 1 100%; }
+.widget-facts .fx-theory .fx-why { margin-top: 0.45em; padding: 0.4em 0.7em; }
+.widget-facts .fx-theory .fx-why div + div { margin-top: 0.4em; }
+.widget-facts .fx-theory .fx-why b { color: #92400e; }
+/* 🎲 the board of tiles */
+.fx-bar .fx-pick { background: #4338ca; color: #fff; }
+.fx-board { position: absolute; inset: 0; z-index: 4; background: #fff; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.fx-board[hidden] { display: none; }
+.fx-btop { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+.fx-bmsg { font-size: clamp(15px, 5cqh, 32px); line-height: 1.15; }
+.fx-bclose { border: 0; background: #e5e7eb; border-radius: 999px; width: 28px; height: 28px; cursor: pointer; flex: none; }
+.fx-grid { flex: 1; min-height: 0; display: grid; gap: 5px; }
+.fx-tile { position: relative; min-width: 0; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 10px; background: #e0e7ff; font-size: 1em; line-height: 1; cursor: pointer; overflow: hidden; }
+.fx-tile:hover { border-color: #6366f1; }
+.fx-tile.seen { background: #f3f4f6; color: rgba(0,0,0,0.25); }
+.fx-tile.seen::after { content: '✓'; position: absolute; right: 4px; bottom: 2px; font-size: max(11px, 0.5em); font-weight: 800; color: #15803d; }
+.fx-tile.lit { background: #fbbf24; border-color: #b45309; }
+.fx-tile.won { z-index: 2; overflow: visible; animation: fx-won 0.45s ease-out forwards; box-shadow: 0 6px 24px rgba(0,0,0,0.3); }
+.hopping .fx-tile { cursor: default; }
+@keyframes fx-won { to { transform: scale(1.45); } }
+@media (prefers-reduced-motion: reduce) { .fx-tile.won { animation: none; } }
+.fx-bbar { display: flex; justify-content: center; gap: 10px; min-height: 32px; }
+.fx-bbar button { border: 0; border-radius: 999px; padding: 6px 16px; background: #e5e7eb; font-size: 15px; font-weight: 700; cursor: pointer; }
+.fx-bbar .fx-bpick { background: #4338ca; color: #fff; }
+.fx-bbar button[hidden] { display: none; }
 
 /* Notices for the teacher: cover reminders, end of year (class picker and Timetable panel) */
 .cp-notices { max-width: 1400px; margin: 0 auto 18px; display: flex; flex-direction: column; gap: 8px; }
@@ -1188,3 +1247,41 @@ button.pop-row { border: 0; background: transparent; width: 100%; justify-conten
 .tts-foot { display: flex; gap: 8px; align-items: center; padding: 12px 20px; border-top: 1px solid #e5e7eb; }
 .tts-err { flex: 1; color: #b91c1c; font-size: 14px; }
 .tts-foot [hidden] { display: none; }
+
+/* ---------- 🚀 Premade DINTs ---------- */
+.widget-dints .widget-body { position: relative; padding: 0; overflow: hidden; container-type: size; }
+.dn-card { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 10px; color: #1f2937; }
+.dn-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dn-title { margin: 0; font-size: clamp(17px, 5cqh, 34px); line-height: 1.2; }
+.dn-cat { background: #eef2ff; color: #3730a3; font-weight: 700; font-size: 12.5px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.dn-main { flex: 1; min-height: 0; overflow: hidden; }
+.dn-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0.5em; line-height: 1.32; }
+@container (min-width: 620px) { .dn-list { grid-template-columns: 1fr 1fr; } }
+.dn-list li { min-width: 0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.5em 0.65em; }
+.dn-q { display: flex; gap: 0.55em; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; white-space: pre-line; }
+.dn-q b { color: #3730a3; }
+.dn-a { margin-top: 0.4em; padding: 0.35em 0.6em; border-radius: 8px; background: #eff6ff; border-left: 4px solid #1d4ed8; color: #1e3a8a; white-space: pre-line; }
+.dn-a small { display: block; margin-top: 0.3em; font-size: 0.75em; color: #475569; }
+.dn-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dn-bar select { border: 1px solid #d1d5db; border-radius: 999px; padding: 4px 10px; background: #fff; color: #1f2937; font-size: 13px; max-width: 46%; cursor: pointer; }
+.dn-bar button { border: 0; border-radius: 999px; padding: 6px 16px; background: #f59e0b; color: #1f1300; font-size: 14px; font-weight: 700; cursor: pointer; }
+/* made big: keep the buttons above the toolbar and the text clear of the Lesson bar */
+.widget-dints.maximised .dn-card { padding-left: 76px; }
+body:not(.toolbar-hidden) .widget-dints.maximised .dn-card { padding-bottom: 96px; }
+
+/* 📚 Subject packs */
+.pk-window .cb-modal-box { max-height: 86vh; overflow-y: auto; }
+.pk-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 6px 0; border: 1px solid #e5e7eb; border-radius: 12px; }
+.pk-item > div { flex: 1; min-width: 0; }
+.pk-item small { display: block; color: #6b7280; }
+.pk-ic { font-size: 28px; }
+.pk-item button, .pk-btns button, .pk-empty button { border: 0; border-radius: 999px; padding: 8px 14px; background: #e5e7eb; font-weight: 600; cursor: pointer; }
+.pk-item .pk-add { background: #1d4ed8; color: #fff; }
+.pk-have { color: #15803d; font-weight: 600; }
+.pk-none { padding: 14px; text-align: center; color: #6b7280; border: 2px dashed #d1d5db; border-radius: 12px; }
+.pk-online h4 { margin: 14px 0 4px; }
+.pk-msg { min-height: 22px; margin: 8px 0; color: #15803d; font-weight: 600; }
+.pk-msg.bad { color: #b91c1c; }
+.pk-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; font-size: 18px; }
+.choosing #packsBtn { display: none; }

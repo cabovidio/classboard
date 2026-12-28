@@ -1,7 +1,7 @@
 /* Traffic light: click a light to switch it on. ⚙ Words (on hover) chooses a set of wordings
    (voice levels, attention, practical, exam) or your own; double-click the words to change one. */
 CB.registerWidget('traffic', {
-  label: 'Traffic light', icon: '🚦', size: { w: 0.16, h: 0.5 },
+  label: 'Traffic light', icon: '🚦', group: 'quiet', size: { w: 0.16, h: 0.5 },
   preview(state) { return { text: { red: '🔴', amber: '🟠', green: '🟢' }[state.on] || '' }; },
   mount(body, state, ctx) {
     const LIGHTS = ['red', 'amber', 'green'];

@@ -1,0 +1,12 @@
+{
+  "packs": [
+    {
+      "id": "science-aqa",
+      "name": "Science (AQA, Years 7 to 11)",
+      "emoji": "🧪",
+      "info": "Illusions, amazing facts, 41 theories, scientists' stories, science exam skills, FIFA DINTs and keyword bingo.",
+      "version": "1.0",
+      "file": "science.json"
+    }
+  ]
+}

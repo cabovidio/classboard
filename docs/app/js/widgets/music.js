@@ -5,7 +5,7 @@
      still there next time (they are not included in Export backup).
    - "Link" plays an internet radio / audio stream. */
 CB.registerWidget('music', {
-  label: 'Music', icon: '🎵', size: { w: 0.3, h: 0.32 },
+  label: 'Music', icon: '🎵', group: 'quiet', size: { w: 0.3, h: 0.32 },
   mount(body, state, ctx) {
     if (!Array.isArray(state.streams)) state.streams = [];
     if (!Array.isArray(state.files)) state.files = [];

@@ -104,8 +104,8 @@ CB.help = {
     what: 'A sticky note for instructions, learning objectives, homework or a checklist.',
     how: [
       'Click the text to type. Click away and it is shown nicely formatted.',
-      'The first line can be a bold title (<b>T</b>), with its own size (<b>t−</b> / <b>t+</b>).',
-      '<b>A−</b> / <b>A+</b> change the text size; <b>⤡ Fit</b> makes it as big as the note allows.'
+      'The first line can be a bold title: click <b>Title</b> to turn it on or off.',
+      '<b>Title − +</b> and <b>Text − +</b> each change only their own size; <b>⤡ Fit</b> makes everything as big as the note allows.'
     ],
     more: [
       'The list button cycles through plain text, bullet points, numbers and a <b>checklist</b> you can tick in front of the class.',
@@ -156,6 +156,7 @@ CB.help = {
     ],
     more: [
       '<b>▶</b> goes to the next page, or starts a new one; <b>◀</b> goes back. Each class keeps its own pages.',
+      '<b>Zoom</b>: <b>− 100% +</b> on the toolbar, Ctrl + scroll, or pinch with two fingers, up to 500%. When zoomed in, scroll, drag with two fingers, or use <b>✋</b> to move around; <b>100%</b> shows the whole board again.',
       '<b>Hold to straighten</b>: draw a line, keep the pen still at the end for half a second, and it turns into a perfectly straight line (keep holding and move to adjust the end). It only happens if what you drew was roughly straight.',
       '<b>📏▾ Measuring tools</b>: a 📏 ruler, a protractor and a 📐 45° set square. Drag to move them, turn them with their ⟳ (they click into 0°, 15°, 30°, 45°…). They measure in the graph paper\'s centimetres. Draw along the ruler\'s top edge and the line comes out straight. Move the ruler near a straight line you have drawn and it lines up with it and slides along it; the protractor\'s centre jumps to the end of a line, and its base lines up with that line. Press the button again to put it away.',
       '<b>💾</b> saves the page as a picture, to print or share (e.g. a graph you drew with the class).',
@@ -164,17 +165,31 @@ CB.help = {
     ]
   },
   facts: {
-    what: 'Optical illusions and amazing science facts that go beyond the curriculum, one card at a time. Add your own facts and pictures to build up your own library.',
+    what: 'Cards for the class, one at a time. How to revise is built in; a subject pack adds more (the Science pack has illusions, amazing facts, famous theories, scientists\' stories and exam skills). Add your own facts and pictures too.',
     how: [
       'The class reads the card (or tries the illusion). Press <b>🤔 Why?</b> to show the explanation; illusions also show the trick (the lines measured, the background taken away).',
       '<b>▶</b> next card, <b>◀</b> back. Cards come in a shuffled order and don\'t repeat until the whole topic has been seen.',
-      'Choose a topic at the bottom: Optical illusions, Space, Physics, Chemistry, Biology, Human body, Earth, or All topics.'
+      '<b>🎲 Pick</b> chooses for you: a light hops around the cards and lands on one this class hasn\'t seen yet.',
+      'Choose a topic at the bottom, or All topics. <b>📚 Subject packs…</b> at the end of the list adds more.'
     ],
     more: [
       '<b>＋ Add</b> your own: a topic (an existing one or a new one), a title, the fact or question, the explanation and a picture (📁 Choose, or copy a picture and press Ctrl+V in the form). Your own facts are kept in this browser for all your classes and go into ⋯ Export backup.',
+      '<b>✓ Seen</b>: each class has its own list. A card counts as seen when 🎲 picks it or you open its explanation. If you were only trying it out, press ✓ Seen (at the bottom) to undo it.',
+      'Click the count at the top right to see all the cards as tiles, with a ✓ on the ones this class has seen. Click a tile to open that card, or <b>↺ Start again</b> to clear the ticks for that topic.',
       '<b>✎</b> and <b>🗑</b> appear on your own facts to change or remove them.',
       'The after-image illusion changes by itself after 20 seconds: ask the class to keep staring at the dot.',
       'Presenter clicker: forward shows Why?, forward again goes to the next card; back hides it again or goes back.'
+    ]
+  },
+  dints: {
+    what: 'Ready-made starters (DINTs) with their answers, grouped by category. They come in subject packs: add one in ➕ More → 📚 Subject packs.',
+    how: [
+      'Choose a category and a DINT at the bottom. The four questions fill the widget, as big as they fit.',
+      'Click a question to show its answer, and again to hide it. <b>✅ Show answers</b> shows them all.'
+    ],
+    more: [
+      'Press <b>⤢</b> or <b>◉ Show only this</b> to fill the board with it.',
+      'Presenter clicker: forward shows the next answer, back hides the last one.'
     ]
   },
   dates: {
@@ -215,14 +230,14 @@ CB.help = {
     ]
   },
   bingo: {
-    what: 'Bingo with numbers, maths questions or science keywords, plus printable cards.',
+    what: 'Bingo with numbers, maths questions or keywords, plus printable cards.',
     how: [
       'Click the ball or card to draw the next one. It never repeats.',
       'Point at it and press <b>⚙ Game</b> to choose: 🎱 <b>Numbers</b> (1 to a maximum you set), ➗ <b>Maths</b> (the screen shows 7 × 8, pupils cross off 56) or 🔤 <b>Keywords</b> (the screen shows a definition, pupils cross off the word).',
       '<b>🖨 Cards</b> prints as many different cards as you need, 4 per A4 page, with a teacher sheet.'
     ],
     more: [
-      'Keyword packs: AQA 2026 Y7, Y8 and Y9 Science, Y10 and Y11 Biology, Chemistry and Physics, or <b>✎ My own list</b> (one per line: keyword = definition).',
+      'Keywords come from a subject pack (the Science pack has a list for each year, from Year 7 to 11), or <b>✎ My own list</b> (one per line: keyword = definition).',
       'In Maths and Keywords the board is hidden so it doesn\'t give answers away. <b>Show answer</b> reveals the answer; <b>👁 Board</b> shows the board to check a "Bingo!".',
       '<b>▶ Auto</b> runs it on its own, a new one every few seconds (set the time in ⚙ Game, or − / + while it runs). ⏸ pauses it.',
       'Click a number on the board to mark it yourself (for example with a real bingo machine). <b>↶ Undo</b> takes back the last one.',
@@ -247,14 +262,15 @@ CB.helpTopics = {
     title: '❓ ClassBoard basics and shortcuts',
     what: 'ClassBoard is your classroom screen: each class has its own board with its own background and tools (widgets). Everything is saved in this browser automatically.',
     how: [
-      'The toolbar at the bottom: your class name (click to switch class), <b>⋯</b> to manage classes, the main tools, and <b>➕ More</b> for everything else.',
+      'The toolbar at the bottom: your class name (click to switch class), <b>⋯</b> to manage classes, your main tools, and <b>➕ More</b> for everything else. Choose your main tools in <b>➕ More → 📌 Choose your toolbar</b>.',
       'Click a tool in the toolbar to show or hide it. Shift+click (or + in ➕ More) adds another one.',
       'Press <b>?</b> on any widget for help with it.'
     ],
     more: [
       '<kbd>C</kbd> your classes · <kbd>H</kbd> hide or show the toolbar · <kbd>F</kbd> or <kbd>F5</kbd> full screen (or <kbd>F11</kbd>, which always works) · <kbd>B</kbd> 👀 Eyes on me (black screen)',
       '<kbd>Backspace</kbd> undo ◉ / ⤢ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Main screen tabs · <kbd>U</kbd> unstick the slides · <kbd>Esc</kbd> close a panel',
-      '<b>⋯ → Export backup</b> saves everything (classes, timetable, PDFs, sounds) in one file. <b>Import backup</b> on another laptop or browser brings it all back.'
+      '<b>⋯ → Export backup</b> saves everything (classes, timetable, PDFs, sounds) in one file. <b>Import backup</b> on another laptop or browser brings it all back.',
+      '<b>⋯ → 💬 Feedback or ideas</b> opens a short form: tell us what isn\'t working or what you\'d like next.'
     ],
     tips: ['Keys like F, C and H only reach ClassBoard when you last clicked ClassBoard itself, not inside the slides.',
       '<b>Presenter clicker:</b> forward / back change slides, or work the widget that is ⤢ big, ◉ alone or last clicked: 🎱 Bingo (next / undo), 🎡 Spinner (spin), ⏳ Timer (start-pause / reset), 📝 Notes in 👁 one-at-a-time mode (next line / hide it). The black-screen button (<kbd>B</kbd>) is 👀 Eyes on me. The start-show button (<kbd>F5</kbd>) turns full screen on and off.',
@@ -320,7 +336,9 @@ CB.helpTopics = {
     what: 'Every tool and game you can add to the board, plus a few settings.',
     how: [
       'Click a tool to add it to this class. It then appears in the toolbar while the class has one.',
-      '<b>🎲 Games</b>: Scoreboard, Spinner and Bingo.'
+      '<b>📚 Subject packs</b>: add ready-made content for the subjects you teach, or remove it. Press <b>🌐 See the packs online</b>, or <b>📁 Add a pack from a file</b> if you downloaded one. Packs are kept in this browser, stay when you update ClassBoard, and go into ⋯ Export backup.',
+      '<b>📌 Choose your toolbar</b>: click the tools you use most to put them in the toolbar, in the order you click them. It is the same for all your classes. <b>🧑‍🏫 Teacher view</b> (your lesson plan), <b>🗓️ Timetable</b>, <b>👀 Eyes on me</b> and <b>🎨 Background</b> can go there too.',
+      '<b>Music, signals and games</b> opens the rest: Music, Noise meter, Traffic light, Scoreboard, Spinner and Bingo.'
     ],
     more: [
       '<b>⛶ Full screen on first click</b>: ClassBoard covers the whole screen on your first click after opening it.',

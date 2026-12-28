@@ -1,7 +1,7 @@
 /* Sticky note: type instructions, learning objectives, homework...
-   - Title line: the first line is shown bold, with its own size.
+   - Title line: the first line is shown bold. Title and text sizes are separate (state.titleSize, state.size, in pixels).
    - Lists: plain, bullets, numbers, or a checklist you can tick in front of the class.
-   - Fit: makes the text as big as the note allows.
+   - Fit: makes everything as big as the note allows, keeping the title and text in proportion.
    You type in a plain box; when you click away, the note is shown nicely formatted.
    Click the text again to edit. */
 const NOTE_COLOURS = { yellow: '#fff7b1', pink: '#ffd6e0', blue: '#d6ecff', green: '#d9f7d6', white: '#ffffff' };
@@ -16,7 +16,9 @@ CB.registerWidget('note', {
     if (!state.size) state.size = 28;
     if (!COLOURS[state.color]) state.color = 'yellow';
     if (state.title == null) state.title = !state.text;      // new notes get a title line; old notes stay as they were
-    if (!state.titleScale) state.titleScale = 1.4;
+    // the title used to be a multiple of the text size: turn it into its own size, looking the same
+    if (!state.titleSize) state.titleSize = Math.round(state.size * (state.titleScale || 1.4));
+    delete state.titleScale;
     if (!state.list) state.list = 'none';
     if (!Array.isArray(state.checked)) state.checked = [];
 
@@ -30,12 +32,17 @@ CB.registerWidget('note', {
         <textarea class="note-text" placeholder="Type here…\nThe first line can be a title." spellcheck="true" hidden></textarea>
       </div>
       <div class="note-tools">
-        <button data-a="smaller" title="Smaller text">A−</button>
-        <button data-a="bigger" title="Bigger text">A+</button>
-        <button data-a="fit" title="Make the text as big as the note allows">⤡ Fit</button>
-        <button data-a="title" title="First line as a bold title">T</button>
-        <button data-a="tsmaller" class="note-tsize" title="Smaller title">t−</button>
-        <button data-a="tbigger" class="note-tsize" title="Bigger title">t+</button>
+        <span class="note-pair">
+          <button data-a="title" title="First line as a bold title: on or off">Title</button>
+          <button data-a="tsmaller" class="note-tsize" title="Smaller title (the text stays the same)">−</button>
+          <button data-a="tbigger" class="note-tsize" title="Bigger title (the text stays the same)">+</button>
+        </span>
+        <span class="note-pair">
+          <span class="note-lbl">Text</span>
+          <button data-a="smaller" title="Smaller text (the title stays the same)">−</button>
+          <button data-a="bigger" title="Bigger text (the title stays the same)">+</button>
+        </span>
+        <button data-a="fit" title="Make everything as big as the note allows">⤡ Fit</button>
         <button data-a="list" title="List style"></button>
         <button data-a="center" title="Centre text">≡</button>
         <button data-a="reveal" title="One line at a time: Page Down or the clicker shows the next line, Page Up hides it again">👁</button>
@@ -54,7 +61,7 @@ CB.registerWidget('note', {
       let html = '';
       let start = 0;
       if (state.title && lines.length && lines[0].trim()) {
-        html += `<div class="nv-title" style="font-size:${state.titleScale}em">${esc(lines[0])}</div>`;
+        html += `<div class="nv-title" style="font-size:${state.titleSize / state.size}em">${esc(lines[0])}</div>`;
         start = 1;
       }
       let n = 0, k = 0;
@@ -101,6 +108,19 @@ CB.registerWidget('note', {
         if (view.scrollHeight <= area.clientHeight && view.scrollWidth <= area.clientWidth + 1) lo = mid; else hi = mid;
       }
       view.style.fontSize = Math.floor(lo) + 'px';
+    }
+
+    // − and + carry on from the size you can see: after Fit, keep the fitted sizes and turn Fit off
+    function resize(key, step) {
+      if (state.fit) {
+        const seen = parseFloat(view.style.fontSize) || state.size;
+        state.titleSize = Math.round(state.titleSize * seen / state.size);
+        state.size = Math.round(seen);
+        state.fit = false;
+      }
+      const max = key === 'titleSize' ? 300 : 220;
+      // never jump the wrong way when Fit went past the limits
+      state[key] = step > 0 ? Math.max(state[key], Math.min(max, state[key] + step)) : Math.min(state[key], Math.max(12, state[key] + step));
     }
 
     function apply() {
@@ -154,12 +174,12 @@ CB.registerWidget('note', {
       const b = e.target.closest('button'); if (!b) return;
       const a = b.dataset.a;
       if (b.dataset.c) state.color = b.dataset.c;
-      if (a === 'smaller') { state.fit = false; state.size = Math.max(12, state.size - 4); }
-      if (a === 'bigger') { state.fit = false; state.size = Math.min(200, state.size + 4); }
+      if (a === 'smaller') resize('size', -4);
+      if (a === 'bigger') resize('size', 4);
       if (a === 'fit') state.fit = !state.fit;
       if (a === 'title') state.title = !state.title;
-      if (a === 'tsmaller') state.titleScale = Math.max(1, +(state.titleScale - 0.15).toFixed(2));
-      if (a === 'tbigger') state.titleScale = Math.min(3, +(state.titleScale + 0.15).toFixed(2));
+      if (a === 'tsmaller') resize('titleSize', -4);
+      if (a === 'tbigger') resize('titleSize', 4);
       if (a === 'list') state.list = LIST_NEXT[state.list];
       if (a === 'reveal') { state.reveal = !state.reveal; state.shown = 0; }
       if (a === 'center') state.center = !state.center;

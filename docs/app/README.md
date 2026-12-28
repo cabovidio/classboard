@@ -15,7 +15,8 @@ It works fully offline. Nothing is sent anywhere.
 - **Background:** click **🎨 Background** to choose a colour, upload a picture, or copy a picture from anywhere (right-click → Copy Image) and press **Ctrl+V** in ClassBoard. Each class keeps its own background.
 - **Classes:** click the class name on the left of the toolbar (or press `C`) to see all your classes as tiles. Each tile shows a real miniature of that class's screen, refreshed every 30 seconds while the class is showing, when you leave it, and when you open the tiles. Camera, iPad and slides show as a dark panel with their icon. A class you haven't opened since this update shows a simple layout diagram until it has been on screen. Click a tile to switch class. Hover over a tile to rename, duplicate or delete that class, and use the last tile to add a new class. The **⋯** button has the same options for the class on screen. Every class keeps its own background and widgets, and they save automatically.
 - **Archiving classes:** in the class tiles, hover over a class and click **📦** to archive it. It disappears from the tiles, the timetable and auto-switch, but its layout, notes and backgrounds are all kept. **📦 Archive all** (top right) archives every class at once and starts you with one new, empty class. That's useful when moving school for a while. Archived classes are listed under **Archived classes** at the bottom of the tiles. Click one to restore it and open it, use **↩️** to restore it, or **Restore all**. If you re-import a timetable that uses archived classes, they're restored automatically.
-- **Toolbar:** only **Main screen**, **Clock**, **Timer** and **🌡️ Lesson bar** are always there. Everything else is in **➕ More**: the other tools, 🎨 Background & themes (with the Christmas theme and stickers) and ☀️ Stay awake. A tool you've added from More also appears in the toolbar while that class has one, with its dot, so you can hide or show it.
+- **Toolbar:** **Main screen**, **Clock**, **Timer** and **🌡️ Lesson bar** are there to start with. Choose your own in **➕ More → 📌 Choose your toolbar**. A tool you've added from More also appears in the toolbar while that class has one, with its dot, so you can hide or show it.
+- **📚 Subject packs** (in ➕ More): ready-made content for a subject (cards, DINTs, bingo keywords). Add only the ones you teach. ClassBoard works without any.
 - **Toolbar dots (like a taskbar):** a dot under a toolbar icon means that widget is on this screen. One dot per widget, up to 3. A **filled** dot means it's showing; a **hollow** dot means it's hidden but still running.
 - **Hiding a widget:** click **–** in its title bar. It disappears but keeps running, so music keeps playing and a timer keeps counting. Click its toolbar icon to bring it back. Clicking the icon of a widget that's showing hides it again.
 - **Adding another of the same kind:** hover over its toolbar icon and click the small blue **+**, or Shift+click the icon.
@@ -35,8 +36,8 @@ It works fully offline. Nothing is sent anywhere.
 - **Clock:** just a clock: the time, the date and the **class name**. Click the class name to type a title for this lesson only, for example "8RE: The Five Pillars". It goes back to the class name when the lesson ends. Click the time to switch 12/24 hour. Hover over it to hide the class name or the date. Lesson timings are in the 🌡️ Lesson bar.
 - **Visualiser:** the first time, your browser asks to use the camera. Click Allow. Point at the **bottom strip** of the picture for these controls: choose camera, flip, mirror, fill/fit, freeze and save picture. They don't appear when you move the mouse anywhere else, so pointing at the top edge for the tabs or title bar won't bring them up. Screen share works the same way.
 - **Notes:** a new note opens ready to type. Click away and it shows formatted; click the text to edit again. Hover for the buttons:
-  - **T**: the first line becomes a bold **title**. **t− / t+** change the title's size separately from the rest.
-  - **A− / A+**: text size. **⤡ Fit**: makes the text as big as the note allows, and keeps fitting when you resize the note.
+  - **Title**: the first line becomes a bold title (click again to turn it off). **Title − / +** change only the title's size.
+  - **Text − / +**: change only the main text's size. **⤡ Fit**: makes everything as big as the note allows, and keeps fitting when you resize the note. After Fit, − and + carry on from the size you see.
   - **☰ / • / 1. / ☑**: list style. Plain, bullets, numbers, or a **checklist**. In checklist mode, click a line to tick it off in front of the class (e.g. success criteria or the lesson agenda). Ticks are remembered.
   - **≡**: centre the text. The coloured dots change the note colour.
 - **Unplugging the visualiser:** you can unplug the visualiser's USB when you don't need it. ClassBoard shows "Your visualiser isn't connected" and reconnects by itself as soon as you plug it back in, in the Visualiser widget and in the Main screen's Visualiser tab. It never switches to the laptop's own webcam by itself. To use a different camera, click **Use another camera**.
@@ -65,6 +66,7 @@ It works fully offline. Nothing is sent anywhere.
 - **🎄 Christmas theme:** in **➕ More → 🎨 Background & themes**, tick **❄️ Gentle snow** and/or **💡 Fairy lights**. With **🎒 Only at pack-up time** ticked (the default), they stay hidden during the lesson and fade in by themselves when the 🌡️ Lesson bar turns red, as a cheerful end-of-lesson signal, then fade out after the bell. This uses the Lesson bar's timings for that class, or the usual defaults with your timetable, and also follows the Lesson bar's ▶ Test. Untick it to have them on all the time. They sit behind every widget, apply to all classes, and switch themselves off after 6 January.
 - **Stay awake:** switch this on in the toolbar to stop the laptop screen dimming or locking while ClassBoard is open. This is useful when you're writing on the iPad and not touching the laptop. The setting is remembered.
 - **Keyboard:** `C` opens the class tiles, `H` hides or shows the toolbar, `F` switches the browser's full screen on or off, `Backspace` undoes ◉ / ⤢, and `Esc` closes menus.
+- **Feedback or ideas:** **⋯ → 💬 Feedback or ideas** opens a short form in a new tab (needs internet).
 - **Backups and moving to another laptop:** **⋯ → Export backup** saves **everything** in one file: all classes (archived ones too) with their layouts, backgrounds and notes, the timetable, settings, and the files kept in the browser (slide PDFs, sound files, tile thumbnails). To move to another laptop:
   1. On the old laptop: **⋯ → Export backup**.
   2. Copy two things to the new laptop: the **classboard** folder (the program) and the **backup file**.
@@ -137,8 +139,8 @@ Point at Bingo → ⚙ Game to choose:
 - 🎱 Numbers: 1 to Max, with bingo calls.
 - ➗ Maths: the screen shows a question, pupils cross off the answer. Times tables (type which, e.g. 2-12 or 3,4,8),
   Add and subtract (answers 1–40) or Mixed + − × ÷ (answers 1–50). A new question is made each time.
-- 🔤 Keywords: the screen shows a definition, pupils cross off the keyword. Built-in packs in `js/bingo-packs.js`
-  ("AQA 2026 Y7/Y8/Y9 Science", "Y10/Y11 Biology/Chemistry/Physics"), or ✎ My own list (keyword = definition, one per line).
+- 🔤 Keywords: the screen shows a definition, pupils cross off the keyword. Keyword lists come in subject packs
+  (➕ More → 📚 Subject packs), or ✎ My own list (keyword = definition, one per line).
 In Maths and Keywords the board starts hidden (it would give answers away) and "Show answer" reveals the answer to the class.
 👁 Board shows it to check a "Bingo!". 🖨 Cards prints any number of random cards for the current game, 4 per A4 page
 (4×4 grid, or 3×3 for short lists), plus a teacher sheet (keywords with definitions, or the list of maths answers).

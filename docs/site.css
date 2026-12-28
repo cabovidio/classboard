@@ -1,0 +1,46 @@
+/* ClassBoard website. One typeface (Lexend, designed for easy reading), kept here so no font is fetched from elsewhere. */
+@font-face { font-family: Lexend; src: url(img/lexend.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --ink: #14213d; --soft: #4a5670; --line: #d5dce8; --sky: #cfe5f5; --blue: #1f4f9c; --amber: #f7a823; --red: #c9372c; --lemon: #fff3b8; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; font: 400 17px/1.6 Lexend, system-ui, sans-serif; color: var(--ink); background: #fff; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: var(--blue); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { line-height: 1.14; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(36px, 5vw, 60px); font-weight: 700; }
+h2 { font-size: clamp(27px, 3.2vw, 40px); font-weight: 650; }
+h3 { font-size: 20px; font-weight: 600; letter-spacing: 0; }
+p { margin: 12px 0 0; max-width: 66ch; }
+.lead { font-size: clamp(17px, 1.5vw, 20px); color: var(--soft); }
+.soft { color: var(--soft); }
+.small { font-size: 14.5px; color: var(--soft); }
+header.top { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; color: var(--ink); }
+nav { display: flex; align-items: center; gap: 24px; font-size: 15.5px; }
+nav a { white-space: nowrap; text-decoration: none; color: var(--ink); } nav a:hover, nav a[aria-current] { text-decoration: underline; }
+.btn { display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 17px; text-decoration: none; background: var(--amber); color: var(--ink); }
+.btn:hover { background: #ffbd4a; }
+.btn.plain { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); } .btn.plain:hover { background: #fff; }
+nav .btn { padding: 9px 16px; font-size: 15.5px; } nav .btn:hover { text-decoration: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+section { padding: 84px 0; }
+.shot { border-radius: 8px; border: 1px solid var(--line); }
+footer { background: var(--ink); color: #dfe6f2; padding: 34px 0; font-size: 15px; } footer a { color: #fff; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+/* steps (a real sequence) */
+.steps { list-style: none; counter-reset: s; padding: 0; margin: 34px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; }
+.steps li { counter-increment: s; border-top: 3px solid var(--ink); padding-top: 14px; }
+.steps h3::before { content: counter(s) ". "; }
+.steps p { margin-top: 6px; font-size: 16px; color: var(--soft); }
+/* pages with one column of text: widgets, what's new */
+.page { max-width: 880px; padding-top: 44px; padding-bottom: 72px; }
+.page h2 { font-size: 24px; margin: 38px 0 0; } .page li { margin: 8px 0; } .page .shot { width: 100%; margin-top: 28px; }
+.page .tips { background: var(--lemon); padding: 4px 24px 16px; margin-top: 32px; } .page .tips h2 { margin-top: 18px; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 20px; }
+kbd, code { font: 500 0.9em ui-monospace, Consolas, monospace; background: #eef2f8; padding: 1px 6px; border-radius: 4px; }
+@media (max-width: 420px) { .logo { font-size: 18px; } header.top .wrap { padding: 0 16px; gap: 10px; } nav { font-size: 14.5px; gap: 12px !important; } nav .btn { padding: 9px 13px; } }
+@media (max-width: 860px) { nav { gap: 16px; } nav .s { display: none; } section { padding: 60px 0; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

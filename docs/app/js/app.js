@@ -512,12 +512,24 @@
   }
 
   /* ---------- Toolbar ---------- */
-  // Only these are always in the toolbar. The others are in ➕ More, and appear in the toolbar
-  // (with their dots) only while the class has one, so you can hide or show it.
-  const PINNED = ['main', 'clock', 'timer', 'lessonbar'];
+  // Each teacher chooses what is always in the toolbar (➕ More → 📌 Choose your toolbar), saved in
+  // settings.toolbar as a list of widget types and actions, in order. The other tools are in ➕ More, and
+  // appear in the toolbar (with their dots) only while the class has one, so you can hide or show it.
+  const PIN_DEFAULT = ['main', 'clock', 'timer', 'lessonbar'];
+  // things that aren't widgets but can be in the toolbar too
+  const ACTIONS = {
+    teacher: { icon: '🧑‍🏫', label: 'Teacher view', title: 'Your lesson plan and private notes, on your own screen', run: () => $('#teacherBtn').click() },
+    timetable: { icon: '🗓️', label: 'Timetable', title: 'Your timetable', run: () => { closePopovers(); CB.timetable.open(); } },
+    eyes: { icon: '👀', label: 'Eyes on me', title: 'Black out the board (B)', run: () => $('#eyesBtn').click() },
+    background: { icon: '🎨', label: 'Background', title: 'Background and themes', run: () => openPopover($('#bgPanel'), $('#moreBtn')) }
+  };
+  const pinnable = t => !!ACTIONS[t] || !!(CB.widgets[t] && CB.widgets[t].toolbar === undefined);
+  const pins = () => { const s = S.data.settings || {}; return (Array.isArray(s.toolbar) ? s.toolbar : PIN_DEFAULT).filter(pinnable); };
+  const setPins = list => { S.data.settings = S.data.settings || {}; if (list) S.data.settings.toolbar = list; else delete S.data.settings.toolbar; S.save(); renderToolbar(); renderMore(); };
   const wb = $('#widgetButtons');
-  const order = [...PINNED.filter(t => CB.widgets[t]), ...Object.keys(CB.widgets).filter(t => !PINNED.includes(t))];
-  order.map(t => [t, CB.widgets[t]]).forEach(([type, def]) => {
+
+  function toolButton(type) {
+    const def = CB.widgets[type];
     const b = document.createElement('button');
     b.className = 'tb-btn';
     b.dataset.type = type;
@@ -532,48 +544,103 @@
       mine.forEach(w => setMinimised(w, !anyHidden));
       if (anyHidden) { const top = mine[mine.length - 1]; const m = mounted.get(top.id); if (m) bringToFront(m.el, top); }
     });
-    wb.appendChild(b);
-  });
+    return b;
+  }
+  function actionButton(id) {
+    const a = ACTIONS[id], b = document.createElement('button');
+    b.className = 'tb-btn'; b.dataset.action = id; b.title = a.title;
+    b.innerHTML = `<span class="ic">${a.icon}</span><span>${esc(a.label)}</span>`;
+    b.addEventListener('click', a.run);
+    return b;
+  }
+  function renderToolbar() {
+    const p = pins();
+    wb.innerHTML = '';
+    p.forEach(t => wb.appendChild(ACTIONS[t] ? actionButton(t) : toolButton(t)));
+    Object.keys(CB.widgets).filter(t => !p.includes(t)).forEach(t => wb.appendChild(toolButton(t)));
+    updateDots();
+  }
+  // too many tools for the screen: icons only (hover for the names)
+  function fitToolbar() {
+    const bar = $('#toolbar'); bar.classList.remove('tight');
+    if (bar.scrollWidth > bar.clientWidth + 1) bar.classList.add('tight');
+  }
+  window.addEventListener('resize', fitToolbar);
 
   // Dots under each toolbar icon: one per widget of that kind on this screen.
   // Filled = showing, hollow = hidden (still running).
   function updateDots() {
-    wb.querySelectorAll('.tb-btn').forEach(b => {
+    const pinned = pins();
+    wb.querySelectorAll('.tb-btn[data-type]').forEach(b => {
       const type = b.dataset.type, def = CB.widgets[type];
       const mine = S.current().widgets.filter(w => w.type === type);
       b.querySelector('.tb-dots').innerHTML = mine.slice(0, 3).map(w => `<i class="${w.min ? 'hid' : ''}"></i>`).join('');
       b.classList.toggle('has', mine.length > 0);
       // Visualiser, Screen share and Slides now live in the Main screen's tabs. Their own icons only
       // show for a class that still has one of these widgets, so you can bring a hidden one back.
-      b.hidden = def.toolbar === 'never' || (!PINNED.includes(type) && !mine.length);
+      b.hidden = def.toolbar === 'never' || (!pinned.includes(type) && !mine.length);
       b.title = !mine.length ? 'Add ' + def.label
         : mine.some(w => w.min) ? `Show ${def.label} (hidden but running). Shift+click or + to add another.`
         : `Hide ${def.label} (keeps running). Shift+click or + to add another.`;
     });
+    fitToolbar();
   }
 
-  // ➕ More: everything else you can add
-  const moreGrid = $('#moreGrid');
-  const moreItem = type => {
-    const def = CB.widgets[type];
+  // ➕ More: the tools that aren't in the toolbar, in sections. 📌 Choose your toolbar shows them all,
+  // numbered in toolbar order; a click puts one in or takes it out.
+  let choosing = false;
+  const SECTIONS = [
+    { id: 'moreGrid', test: d => !d.group },
+    { id: 'moreCards', test: d => d.group === 'cards' },
+    { id: 'moreQuiet', test: d => d.group === 'quiet' },
+    { id: 'moreGames', test: d => d.group === 'games' }
+  ];
+  function moreItem(type, p) {
+    const def = ACTIONS[type] || CB.widgets[type], at = p.indexOf(type);
     const b = document.createElement('button');
-    b.className = 'more-item';
-    b.innerHTML = `<span class="ic">${def.icon}</span><span>${esc(def.label)}</span>`;
-    b.addEventListener('click', () => { closePopovers(); addWidget(type); });
+    b.className = 'more-item' + (choosing && at >= 0 ? ' pinned' : '');
+    b.dataset.tool = type;
+    b.innerHTML = `<span class="ic">${def.icon}</span><span>${esc(def.label)}</span>` + (choosing && at >= 0 ? `<i class="more-pin">${at + 1}</i>` : '');
+    if (choosing) {
+      b.title = at >= 0 ? 'Take it off the toolbar' : 'Put it on the toolbar';
+      b.addEventListener('click', () => setPins(at >= 0 ? p.filter(t => t !== type) : [...p, type]));
+    } else b.addEventListener('click', () => { closePopovers(); addWidget(type); });
     return b;
-  };
-  const moreTypes = order.filter(t => !PINNED.includes(t) && CB.widgets[t].toolbar === undefined);
-  moreTypes.filter(t => !CB.widgets[t].group).forEach(t => moreGrid.appendChild(moreItem(t)));
-  // 🎲 Games: widgets registered with group: 'games' (Scoreboard, Spinner, Bingo…)
-  const games = moreTypes.filter(t => CB.widgets[t].group === 'games');
-  if (games.length) {
-    const h = document.createElement('div');
-    h.className = 'more-head'; h.textContent = '🎲 Games';
-    const g = document.createElement('div');
-    g.className = 'more-grid'; g.id = 'moreGames';
-    games.forEach(t => g.appendChild(moreItem(t)));
-    moreGrid.after(h, g);
   }
+  function renderMore() {
+    const p = pins(), menu = $('#moreMenu');
+    const types = [...new Set([...PIN_DEFAULT, ...Object.keys(CB.widgets)])].filter(t => CB.widgets[t] && CB.widgets[t].toolbar === undefined && (choosing || !p.includes(t)) &&
+      (!CB.widgets[t].available || CB.widgets[t].available()));
+    SECTIONS.forEach(sec => {
+      const g = $('#' + sec.id), list = types.filter(t => sec.test(CB.widgets[t]));
+      g.replaceChildren(...list.map(t => moreItem(t, p)));
+      g.hidden = !list.length;
+      const h = g.previousElementSibling;
+      if (h && h.classList.contains('more-head')) h.hidden = !list.length;
+    });
+    $('#moreActions').replaceChildren(...(choosing ? Object.keys(ACTIONS).map(t => moreItem(t, p)) : []));
+    menu.classList.toggle('choosing', choosing);
+    if (choosing) $('#moreFold').open = true;
+    $('#moreTitle').textContent = choosing ? 'Choose your toolbar' : 'Add to the screen';
+    $('#pinBtn').textContent = choosing ? '✓ Done' : '📌 Choose your toolbar…';
+    if (!menu.hidden) menu.style.left = clamp(parseFloat(menu.style.left) || 8, 8, Math.max(8, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+  }
+  $('#pinBtn').addEventListener('click', () => { choosing = !choosing; if (!choosing) $('#moreFold').open = false; renderMore(); });
+  $('#pinReset').addEventListener('click', () => setPins(null));
+  $('#packsBtn').addEventListener('click', () => { closePopovers(); CB.packs.open(); });
+  // a subject pack was added or removed: the widgets that use packs start again with the new content
+  let packsLoaded = false;
+  document.addEventListener('cb:packs', () => {
+    renderMore();
+    if (packsLoaded) S.current().widgets.filter(w => (CB.widgets[w.type] || {}).usesPacks).forEach(rec => {
+      const m = mounted.get(rec.id);
+      if (m) { try { m.api && m.api.destroy && m.api.destroy(); } catch (e) { console.error(e); } m.el.remove(); mounted.delete(rec.id); }
+      mountWidget(rec);
+    });
+    packsLoaded = true;
+  });
+  renderToolbar();
+  renderMore();
 
   // Hide a widget without stopping it (e.g. music keeps playing)
   function setMinimised(rec, on) {
@@ -625,7 +692,7 @@
   });
 
   $('#manageBtn').addEventListener('click', e => openPopover($('#manageMenu'), e.currentTarget));
-  $('#moreBtn').addEventListener('click', e => openPopover($('#moreMenu'), e.currentTarget));
+  $('#moreBtn').addEventListener('click', e => { choosing = false; $('#moreFold').open = false; renderMore(); openPopover($('#moreMenu'), e.currentTarget); });
   $('#bgBtn').addEventListener('click', () => openPopover($('#bgPanel'), $('#moreBtn')));
 
   // the ⋯ menu's timetable switch shows the current state (only with a timetable imported)
@@ -662,6 +729,8 @@
       }
     } else if (act === 'delete') {
       deleteClass(cur, false);
+    } else if (act === 'feedback') {
+      window.open(CB.FEEDBACK_URL, '_blank', 'noopener');
     } else if (act === 'export') {
       exportBackup();
     } else if (act === 'import') {

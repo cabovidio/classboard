@@ -1,5 +1,25 @@
 # What's new in ClassBoard
 
+## 1.3.0 (28 December 2026)
+- 💬 Feedback or ideas, in the ⋯ menu and on the website: a short form for problems and requests.
+- Notes: clearer size buttons. Title − + and Text − + each change only their own size, and after ⤡ Fit they carry on from the size you can see (before, "bigger" could make the text smaller).
+- 📚 Subject packs: ready-made content for a subject is now separate from ClassBoard. Add the packs you teach in ➕ More → 📚 Subject packs (online, or from a file), and remove them any time. Packs are kept in your browser, stay when you update and go into your backups.
+- 🧪 The first one is the Science pack (AQA, Years 7 to 11): 124 cards for Did you know?, 4 DINTs and keyword bingo. **If you used the science cards or bingo keywords before, add the pack once and everything is back**, including which cards each class has seen.
+- Choose your own toolbar: ➕ More → 📌 Choose your toolbar. Teacher view (your lesson plan), Timetable, Eyes on me and Background can go there too.
+- ➕ More is simpler: lesson tools first, then cards and starters, with music, signals and games folded away.
+- The starter board for new users no longer has a traffic light.
+- Did you know?: 🎲 Pick. A light hops around the cards and lands on one the class hasn't seen. Each class has its own list of seen cards, with a ✓ on the ones it has had.
+- Did you know?: How to revise is built in, for any subject: where memories go, the forgetting curve, why rereading fools you, spacing, and Why did I lose that mark? (for when you hand back a test).
+- 🚀 Premade DINTs: ready-made starters by category, with answers you show one at a time. They come in subject packs.
+- Whiteboard zoom: − 100% + buttons, Ctrl + scroll or pinch (up to 500%), and ✋ (or scroll, or two fingers) to move around.
+
+In the Science pack:
+- 41 theories: 21 that work (and where they stop working) and 20 that were replaced (and the breakthrough that changed it).
+- Stubborn, lucky, unlucky: 15 true stories of scientists.
+- Science exam skills: 12 cards, with 5 new ones: compare, variables, accurate or precise, lines of best fit and significant figures.
+- Optical illusions and amazing facts, with 8 new Earth cards and The eclipse coincidence.
+- FIFA DINTs, in four versions, and keyword lists for Years 7 to 11.
+
 ## 1.2.0 (23 December 2026)
 - ✏️ Set up your timetable inside ClassBoard (Timetable → Set up / change): bell times, one week or two, your lessons in a grid (with copy Week A to B), and days that are different. Change it any time; Excel still works.
 - New kinds of day: INSET day, school closed, and the first day of the school year (the timetable starts again after the summer).

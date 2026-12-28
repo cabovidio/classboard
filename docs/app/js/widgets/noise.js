@@ -5,7 +5,7 @@
    15 dB louder, roughly "the room got noticeably noisier"). Sensitivity fine-tunes that (±12 dB).
    Short spikes (a cough, a dropped book) are smoothed out, and it has to stay too loud for 3 seconds. */
 CB.registerWidget('noise', {
-  label: 'Noise meter', icon: '🔊', size: { w: 0.3, h: 0.46 },
+  label: 'Noise meter', icon: '🔊', group: 'quiet', size: { w: 0.3, h: 0.46 },
   mount(body, state, ctx) {
     // v3: gentler scale (1.6 per dB), calibration moves the scale itself
     if (state.v !== 3) { state.sensitivity = 50; state.limit = 70; state.offset = 70; state.v = 3; }
